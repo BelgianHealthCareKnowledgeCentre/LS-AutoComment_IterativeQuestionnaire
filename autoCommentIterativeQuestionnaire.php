@@ -2110,7 +2110,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         if(!$oSurvey) {
             throw new CHttpException(404,"Invalid Survey Id." );
         }
-        if($oSurvey->active ==" Y") {
+        if($oSurvey->active == "Y") {
             $this->bSurveyActivated = true;
         }
         if( !Permission::model()->hasSurveyPermission($this->iSurveyId, 'surveycontent', 'update')) {
