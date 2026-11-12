@@ -1,16 +1,23 @@
 <div class="row">
     <div class="col-lg-12 content-right">
-        <h3><?php echo $title ?></h3>
+        <h3 id="aciq-select-title"><?php echo $title ?></h3>
         <?php echo CHtml::form($updateUrl, 'post', array('id'=>'validatekce', 'name'=>'validatekce', 'class'=>'form-horizontal', 'enctype'=>'multipart/form-data')); ?>
+        <div class="card mb-3">
+            <div class="card-body">
         <?php $this->widget('ext.SettingsWidget.SettingsWidget', array(
                 'formHtmlOptions'=>array(
                     'class'=>'form-core',
+                ),
+                'fieldHtmlOptions'=>array(
+                    'aria-labelledby'=>'aciq-select-title',
                 ),
                 'labelWidth'=>6,
                 'controlWidth'=>6,
                 'settings' => $settings,
                 'form' => false,
             )); ?>
+            </div>
+        </div>
             <div class='row'>
               <div class='offset-md-6 submit-buttons'>
                 <?php

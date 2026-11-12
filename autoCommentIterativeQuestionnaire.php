@@ -494,13 +494,13 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 $aQuestionSetting["q_{$oQuestion->qid}"]['content']=CHtml::tag('div',array('class'=>'questiontitle','title'=>$sQuestionTextTitle),"<strong>Invalid title : {$oQuestion->title}</strong> : LimeSurvey 2.05 title allow only alphanumeric (no space, no dot ..)");
             } elseif($oAttributeHidden && $oAttributeHidden->value) {
                 $aQuestionSetting["q_{$oQuestion->qid}"]['type']='info';
-                $aQuestionSetting["q_{$oQuestion->qid}"]['content']=CHtml::tag('div',array('class'=>'questiontitle','title'=>$sQuestionTextTitle),"<strong>Validated question {$oQuestion->title}</strong> : {$sQuestionText}");
+                $aQuestionSetting["q_{$oQuestion->qid}"]['content']=CHtml::tag('div',array('class'=>'questiontitle','title'=>$sQuestionTextTitle),"<strong>Validated question</strong>");
             } else {
                 foreach($this->aDelphiCodes as $sDelphiCode=>$aSettings) {
                     $aQuestionSetting=array_merge($aQuestionSetting,$this->getCheckQuestionSettings($oQuestion->qid,$oQuestion->title,$sDelphiCode));
                 }
             }
-            $aQuestionsSettings["<strong>{$oQuestion->title}</strong> : {$sQuestionText}"] = $aQuestionSetting;
+            $aQuestionsSettings["<strong class='badge bg-info'>{$oQuestion->title}</strong> : {$sQuestionText}"] = $aQuestionSetting;
         }
         $aData['aSettings']=$aQuestionsSettings;
         $aData['title']=$this->gT("Check survey");
@@ -625,10 +625,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 $legend = $aQuestionsSetting = null;
                 if(in_array($oQuestion->type,self::$aValidQuestion)) {
                     $aQuestionsSetting=$this->getValidateQuestionSettings($oQuestion);
-                    $legend = "<span class='badge bg-info'>{$oQuestion->title}</span> : ".ellipsize(flattenText($oQuestion->question),50);
+                    $legend = "<strong class='badge bg-info'>{$oQuestion->title}</strong> : ".ellipsize(flattenText($oQuestion->question),50);
                 } elseif(in_array($oQuestion->type,self::$aTextQuestion)) {
                     $aQuestionsSetting=$this->getCommentQuestionSettings($oQuestion);
-                    $legend = "<span class='badge bg-info'>{$oQuestion->title}</span> : ".ellipsize(flattenText($oQuestion->question),50);
+                    $legend = "<strong class='badge bg-info'>{$oQuestion->title}</strong> : ".ellipsize(flattenText($oQuestion->question),50);
                 }
                 if($legend){
                     $aQuestionsSettings[$legend] = $aQuestionsSetting;
@@ -1820,7 +1820,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 $sHtmlTable.="</tbody></table>";
 
                 $aQuestionsSettings["q_{$oQuestion->qid}"]['type']='info';
-                $aQuestionsSettings["q_{$oQuestion->qid}"]['content']="<div class='questiontitle' title='{$sQuestionTextTitle}'><strong class='badge bg-info'>{$oQuestion->title}</strong> : {$sQuestionText}</div><div class='oldresult  clearfix'>"
+                $aQuestionsSettings["q_{$oQuestion->qid}"]['content']="<div class='oldresult  clearfix'>"
                     .$sHtmlTable
                     ."</div>"
                     .$hiddenPart;
@@ -1983,7 +1983,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             }
             // Do label
             if ($oldAnswerText) {
-                $sLabel="<span class='badge bg-info'>{$oQuestion->title}h</span>"
+                $sLabel="<strong class='badge bg-info'>{$oQuestion->title}h</strong>"
                         . $this->gT("Show comments from the previous round (automatic)")
                         . " <a class='badge bg-secondary' role='button' data-bs-toggle='collapse' href='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='collapseExample'><i class='fa fa-eye'> </i> ".$this->gT("See")."</a> "
                         . "<div class='collapse' id='previous{$oQuestion->title}'><div class='card card-body text-start small'>$oldAnswerText</div></div>";

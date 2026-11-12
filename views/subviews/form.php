@@ -1,19 +1,28 @@
 <!-- VALIDATE FORM -->
 <?php echo CHtml::form($updateUrl, 'post', array('id'=>'validatekce', 'name'=>'validatekce', 'class'=>'form-horizontal', 'enctype'=>'multipart/form-data')); ?>
 <?php
+$iCard = 0;
 foreach($aSettings as $legend=>$aSetting) {
+    $sCardHeaderId = 'aciq-card-header-' . (++$iCard);
+    echo CHtml::openTag('div', array('class' => 'card mb-3'));
+    echo CHtml::tag('div', array('class' => 'card-header', 'id' => $sCardHeaderId), $legend);
+    echo CHtml::openTag('div', array('class' => 'card-body'));
     $this->widget('ext.SettingsWidget.SettingsWidget', array(
         //'id'=>'summary',
-        'title'=>$legend,
         //'prefix' => $pluginClass, This break the label (id!=name)
         'form' => false,
         'formHtmlOptions'=>array(
             'class'=>'form-core',
         ),
+        'fieldHtmlOptions'=>array(
+            'aria-labelledby'=>$sCardHeaderId,
+        ),
         'labelWidth'=>6,
         'controlWidth'=>6,
         'settings' => $aSetting,
     ));
+    echo CHtml::closeTag('div');
+    echo CHtml::closeTag('div');
 }
 ?>
         <div class='row'>
