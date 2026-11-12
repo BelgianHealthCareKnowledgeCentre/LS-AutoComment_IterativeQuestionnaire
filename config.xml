@@ -14,9 +14,7 @@
     </metadata>
 
     <compatibility>
-        <version>3</version>
-        <version>5</version>
-        <version>6</version>
+        <version>7</version>
     </compatibility>
     <updaters disabled="disabled">
     </updaters>

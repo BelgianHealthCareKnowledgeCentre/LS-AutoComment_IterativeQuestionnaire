@@ -492,7 +492,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         $aSettings = array();
         foreach($oQuestions as $oQuestion) {
             $aQuestionSetting = array();
-            $sFieldName=$oQuestion->sid."X".$oQuestion->gid."X".$oQuestion->qid;
             $aQuestionsInfo[$oQuestion->qid]=array();
             // Test if question is hidden (already validated)
             $oAttributeHidden=QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'",array(":qid"=>$oQuestion->qid));
@@ -810,17 +809,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      */
     private function getOldField(CDbTableSchema $oldSchema,$iQid)
     {
-        foreach ($oldSchema->columns as $name => $column)
-        {
-            $pattern = '/([\d]+)X([\d]+)X([\d]+.*)/';
-            $matches = array();
-            if (preg_match($pattern, $name, $matches)) {
-                if ($matches[3] == $iQid) {
-                    return $column;
-                }
-            }
-        }
-        return null;
+        return $oldSchema->getColumn("Q" . intval($iQid));
     }
 
     /**
@@ -1741,7 +1730,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     {
         $oldSchema = $this->oldSchema;
         $aQuestionsSettings = array();
-        $sFieldName = $oQuestion->sid."X".$oQuestion->gid."X".$oQuestion->qid;
         $aQuestionsInfo[$oQuestion->qid] = array();
         if ($aQuestionsInfo[$oQuestion->qid]['oldField'] = $this->getOldField($oldSchema,$oQuestion->qid)) {
             // Test if question is hidden (already validated)
@@ -1970,7 +1958,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     private function getCommentQuestionSettings($oQuestion) {
         $oldSchema = $this->oldSchema;
         $aQuestionsSettings = array();
-        $sFieldName = $oQuestion->sid."X".$oQuestion->gid."X".$oQuestion->qid;
         $aQuestionsInfo[$oQuestion->qid] = array();
         $oAttributeHidden = QuestionAttribute::model()->find(
             "qid=:qid AND attribute='hidden'",
@@ -2124,6 +2111,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      */
     private function checkCompatibilityAdmin()
     {
-        return version_compare(App()->getConfig('versionnumber'), "4.0.0",">=");
+        return version_compare(App()->getConfig('versionnumber'), "7.0.0",">=");
     }
 }
