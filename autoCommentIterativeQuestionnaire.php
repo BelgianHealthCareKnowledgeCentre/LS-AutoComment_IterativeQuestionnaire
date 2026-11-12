@@ -2091,7 +2091,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         if(!empty($aStrings)) {
             foreach($aStrings as $aString) {
                 /* Text entered by respondents : must be encoded (XSS) */
-                $sHtmlList[] = CHtml::tag("li", array(), CHtml::encode(current($aString)));
+                $sText = CHtml::encode(current($aString));
+                /* Must not be evaluated by Expression Manager : use HTML entities for curly braces */
+                $sText = str_replace(array('{', '}'), array('&#123;', '&#125;'), $sText);
+                $sHtmlList[] = CHtml::tag("li", array(), $sText);
             }
             return Chtml::tag("ul",array('class'=>'aciq-answerstext'),implode("\n", $sHtmlList));
         }
