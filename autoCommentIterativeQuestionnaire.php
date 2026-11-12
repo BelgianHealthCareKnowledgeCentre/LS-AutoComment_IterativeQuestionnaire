@@ -231,7 +231,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         $questionText = $oEvent->get('text');
         $questionHelp = $oEvent->get('help');
         $questionClass = $oEvent->get('class');
-        $oEvent->set('class',$oEvent->get('class').' aciq-history');
+        $oEvent->set('class',$oEvent->get('class').' aciq-history border-0 shadow-none p-0 mb-1');
         $oEvent->set('help',"");
         $this->subscribe('getPluginTwigPath', 'twigQuestionText');
         $newText = Yii::app()->twigRenderer->renderPartial(
@@ -244,15 +244,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             )
         );
         $oEvent->set('text',$newText);
-        if(!Yii::app()->clientScript->hasPackage('autoCommentIterativeQuestionnaire')) {
-            Yii::setPathOfAlias('autoCommentIterativeQuestionnaire',dirname(__FILE__));
-            Yii::app()->clientScript->addPackage( 'autoCommentIterativeQuestionnaire', array(
-                'basePath'    => 'autoCommentIterativeQuestionnaire.assets',
-                'css'         => array('autoCommentIterativeQuestionnaire.css'),
-                //~ 'js'          => array('questionExtraSurvey.js'),
-            ));
-            Yii::app()->getClientScript()->registerPackage('autoCommentIterativeQuestionnaire');
-        }
     }
 
     /** append directory to twig */
@@ -412,7 +403,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             );
             $oEvent->set("surveysettings.{$this->id}", array('name' => get_class($this),'settings'=>$aSettings));
         }
-        $assetUrl = Yii::app()->assetManager->publish(dirname(__FILE__) . '/assets');
     }
     public function newSurveySettings()
     {
@@ -934,7 +924,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 foreach ($aOldAnswers as $aOldAnswer) {
                     if($aOldAnswer['assessment_value']!=0) {
                         $htmlOldAnswersTable.= "<tr>";
-                        $htmlOldAnswersTable.= CHtml::tag('th',array('class'=>"text-left"),$aOldAnswer['answer']);
+                        $htmlOldAnswersTable.= CHtml::tag('th',array('class'=>"text-start"),$aOldAnswer['answer']);
                         $htmlOldAnswersTable.= CHtml::tag('td',array('class'=>"text-center"),$aOldAnswer['count']);
                         $sPercentage=($iTotalValue>0) ? str_pad(number_format($aOldAnswer['count']/$iTotalValue*100),3," ",STR_PAD_LEFT)."%" : "/";
                         $htmlOldAnswersTable.= CHtml::tag('td',array('class'=>"text-center"),$sPercentage);
@@ -1527,7 +1517,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                         if(trim($newQuestionText) == "") {
                             $newQuestionText = $this->gT('Previous proposal and results','html',$sLang);
                         }
-                        $newQuestionText = "<p class='aciq-default'>".$newQuestionText."</p>";
+                        $newQuestionText = "<p class='aciq-default mb-0'>".$newQuestionText."</p>";
                         break;
                     case 'comm':
                         $newQuestionText = $this->get("commenttext_{$sLang}", 'Survey', $this->iSurveyId,"");
@@ -1540,7 +1530,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                         if(trim($newQuestionText) == "") {
                             $newQuestionText = $this->gT('Previous comment(s).','html',$sLang);
                         }
-                        $newQuestionText = "<p class='aciq-default'>".$newQuestionText."</p>";
+                        $newQuestionText = "<p class='aciq-default mb-0'>".$newQuestionText."</p>";
                         //~ if($oQuestionComment) {
                             //~ $oQuestionL10nComment = QuestionL10n::model()->find(
                                 //~ "qid=:qid AND language=:language",array(":qid" => $oQuestionComment->qid, ":language" => $sLang)
@@ -1555,7 +1545,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                         if(trim($newQuestionText) == "") {
                             $newQuestionText = $this->gT('Previous comment(s).','html',$sLang);
                         }
-                        $newQuestionText = "<p class='aciq-default'>".$newQuestionText."</p>";
+                        $newQuestionText = "<p class='aciq-default mb-0'>".$newQuestionText."</p>";
                         //~ if($oQuestionComment) {
                             //~ $oQuestionL10nComment = QuestionL10n::model()->find(
                                 //~ "qid=:qid AND language=:language",array(":qid" => $oQuestionComment->qid, ":language" => $sLang)
