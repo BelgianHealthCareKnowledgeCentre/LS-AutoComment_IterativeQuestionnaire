@@ -293,11 +293,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                     )
                 ),
             );
-            if (class_exists("\LimeSurvey\Menu\MenuItem")) {
-                $menuItems[] = new \LimeSurvey\Menu\MenuItem($aMenuItem);
-            } else {
-                $menuItems[] = new \ls\menu\MenuItem($aMenuItem);
-            }
+            $menuItems[] = new \LimeSurvey\Menu\MenuItem($aMenuItem);
         }
         if(empty($aTables)) {
             $aMenuItem = array(
@@ -314,11 +310,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                     )
                 ),
             );
-            if (class_exists("\LimeSurvey\Menu\MenuItem")) {
-                $menuItems[] = new \LimeSurvey\Menu\MenuItem($aMenuItem);
-            } else {
-                $menuItems[] = new \ls\menu\MenuItem($aMenuItem);
-            }
+            $menuItems[] = new \LimeSurvey\Menu\MenuItem($aMenuItem);
         }
         $event->append('menuItems', $menuItems);
     }
