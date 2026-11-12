@@ -12,7 +12,7 @@
                 'form' => false,
             )); ?>
             <div class='row'>
-              <div class='col-md-offset-6 submit-buttons'>
+              <div class='offset-md-6 submit-buttons'>
                 <?php
                 if($buttons['validate']) {
                   echo CHtml::htmlButton('<i class="fa fa-check" aria-hidden="true"></i> '.$buttons['validate'],array('type'=>'submit','name'=>'confirm','value'=>'confirm','class'=>'btn btn-primary'));
@@ -20,17 +20,11 @@
                 }
                   echo CHtml::link($buttons['cancel'],Yii::app()->createUrl('admin/survey',array('sa'=>'view','surveyid'=>$surveyid)),array('class'=>'btn btn-danger'));
                 ?>
-                <div class='hidden' style='display:none'>
-                  <div data-moveto='surveybarid' class='pull-right hidden-xs'>
-                  <?php
-                    if($buttons['validate']) {
-                      echo CHtml::link('<i class="fa fa-check" aria-hidden="true"></i> '.$buttons['validate'],"#",array('class'=>'btn btn-primary','data-click-name'=>'confirm','data-click-value'=>'confirm'));
-                      echo " ";
-                    }
-                  echo CHtml::link($buttons['cancel'],Yii::app()->createUrl('admin/survey',array('sa'=>'view','surveyid'=>$surveyid)),array('class'=>'btn btn-danger'));
-                  ?>
-                  </div>
-                </div>
+                <?php
+                $topbarSubmit = $buttons['validate'];
+                $topbarCancel = $buttons['cancel'];
+                include __DIR__ . "/subviews/topbar.php";
+                ?>
               </div>
             </div>
         </form>

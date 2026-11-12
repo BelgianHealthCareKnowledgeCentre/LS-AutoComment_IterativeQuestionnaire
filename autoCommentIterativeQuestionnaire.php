@@ -408,7 +408,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         {
             $aSettings['info']=array(
                 'type'=>'info',
-                'content'=>"<div class='alert'><strong>".gT("Assessments mode not activated")."</strong> <br />".sprintf(gT("Assessment mode for this survey is not activated. You can activate it in the %s survey settings %s (tab 'Notification & data management')."),'<a href="'.Yii::app()->createUrl('admin/assessments/',array('sa'=>'index','surveyid'=>$iSurveyId)).'">','</a>')."</div>",
+                'content'=>"<div class='alert alert-warning'><strong>".gT("Assessments mode not activated")."</strong> <br />".sprintf(gT("Assessment mode for this survey is not activated. You can activate it in the %s survey settings %s (tab 'Notification & data management')."),'<a href="'.Yii::app()->createUrl('admin/assessments/',array('sa'=>'index','surveyid'=>$iSurveyId)).'">','</a>')."</div>",
             );
             $oEvent->set("surveysettings.{$this->id}", array('name' => get_class($this),'settings'=>$aSettings));
         }
@@ -567,7 +567,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         }else{
             $aData['settings']['oldsurveytable'] = array(
                 'type' => 'info',
-                'content' => CHtml::tag('div',array('class'=>'alert'),'You have old survey table, but no answer inside'),
+                'content' => CHtml::tag('div',array('class'=>'alert alert-warning'),'You have old survey table, but no answer inside'),
             );
             $aData['buttons'] = array(
                 'validate'=> null,
@@ -625,10 +625,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 $legend = $aQuestionsSetting = null;
                 if(in_array($oQuestion->type,self::$aValidQuestion)) {
                     $aQuestionsSetting=$this->getValidateQuestionSettings($oQuestion);
-                    $legend = "<span class='label label-info'>{$oQuestion->title}</span> : ".ellipsize(flattenText($oQuestion->question),50);
+                    $legend = "<span class='badge bg-info'>{$oQuestion->title}</span> : ".ellipsize(flattenText($oQuestion->question),50);
                 } elseif(in_array($oQuestion->type,self::$aTextQuestion)) {
                     $aQuestionsSetting=$this->getCommentQuestionSettings($oQuestion);
-                    $legend = "<span class='label label-info'>{$oQuestion->title}</span> : ".ellipsize(flattenText($oQuestion->question),50);
+                    $legend = "<span class='badge bg-info'>{$oQuestion->title}</span> : ".ellipsize(flattenText($oQuestion->question),50);
                 }
                 if($legend){
                     $aQuestionsSettings[$legend] = $aQuestionsSetting;
@@ -1820,7 +1820,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 $sHtmlTable.="</tbody></table>";
 
                 $aQuestionsSettings["q_{$oQuestion->qid}"]['type']='info';
-                $aQuestionsSettings["q_{$oQuestion->qid}"]['content']="<div class='questiontitle' title='{$sQuestionTextTitle}'><strong class='label label-info'>{$oQuestion->title}</strong> : {$sQuestionText}</div><div class='oldresult  clearfix'>"
+                $aQuestionsSettings["q_{$oQuestion->qid}"]['content']="<div class='questiontitle' title='{$sQuestionTextTitle}'><strong class='badge bg-info'>{$oQuestion->title}</strong> : {$sQuestionText}</div><div class='oldresult  clearfix'>"
                     .$sHtmlTable
                     ."</div>"
                     .$hiddenPart;
@@ -1865,7 +1865,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             array(":sid" => $this->iSurveyId, ":title"=> "{$sCode}{$sType}")
         );
         if (isset($this->aDelphiCodes[$sType]['select'])) {
-            $sLabel = "<span class='label'>{$sCode}{$sType}</span>" . $this->aDelphiCodes[$sType]['select']['label'];
+            $sLabel = "<span class='badge bg-secondary'>{$sCode}{$sType}</span>" . $this->aDelphiCodes[$sType]['select']['label'];
             // Add list of comment
             if($sType == "comh") {
                 // Find the old comm value
@@ -1878,15 +1878,15 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                     if($sColumnName) {
                         $baseQuestionText = $this->getOldAnswerText($sColumnName->name);
                         if($baseQuestionText) {
-                            $sLabel="<div class='aciqtitle'>$baseQuestionText</div><span class='label' data-aciqtitle='true'>".$this->gT("See previous comments")."</span> {$sLabel}";
+                            $sLabel="<div class='aciqtitle'>$baseQuestionText</div><span class='badge bg-secondary' data-aciqtitle='true'>".$this->gT("See previous comments")."</span> {$sLabel}";
                         }else {
-                            $sLabel="<span class='label label-warning'>".$this->gT("No previous answers")."</span> {$sLabel}";
+                            $sLabel="<span class='badge bg-warning'>".$this->gT("No previous answers")."</span> {$sLabel}";
                         }
                     } else {
-                        $sLabel="<span class='label label-warning'>".$this->gT("No previous answers")."</span> {$sLabel}";
+                        $sLabel="<span class='badge bg-warning'>".$this->gT("No previous answers")."</span> {$sLabel}";
                     }
                 } else {
-                    $sLabel="<span class='label label-warning'>".$this->gT("No previous question")."</span> {$sLabel}";
+                    $sLabel="<span class='badge bg-warning'>".$this->gT("No previous question")."</span> {$sLabel}";
                 }
             }
 
@@ -1983,12 +1983,12 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             }
             // Do label
             if ($oldAnswerText) {
-                $sLabel="<span class='label label-info'>{$oQuestion->title}h</span>"
+                $sLabel="<span class='badge bg-info'>{$oQuestion->title}h</span>"
                         . $this->gT("Show comments from the previous round (automatic)")
-                        . " <a class='label label-default' role='button' data-toggle='collapse' href='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='collapseExample'><i class='fa fa-eye'> </i> ".$this->gT("See")."</a> "
-                        . "<div class='collapse' id='previous{$oQuestion->title}'><div class='well text-left small'>$oldAnswerText</div></div>";
+                        . " <a class='badge bg-secondary' role='button' data-bs-toggle='collapse' href='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='collapseExample'><i class='fa fa-eye'> </i> ".$this->gT("See")."</a> "
+                        . "<div class='collapse' id='previous{$oQuestion->title}'><div class='card card-body text-start small'>$oldAnswerText</div></div>";
             } else {
-                $sLabel="<span class='label label-warning'>{$oQuestion->title}h</span>".$this->gT("No comments from the previous round (automatic)");
+                $sLabel="<span class='badge bg-warning'>{$oQuestion->title}h</span>".$this->gT("No comments from the previous round (automatic)");
             }
             // Adding history question only if we have old field
             // Find if history exist
