@@ -231,19 +231,34 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         $questionText = $oEvent->get('text');
         $questionHelp = $oEvent->get('help');
         $questionClass = $oEvent->get('class');
-        $oEvent->set('class',$oEvent->get('class').' aciq-history border-0 shadow-none p-0 mb-1');
-        $oEvent->set('help',"");
+        $oEvent->set('class',$oEvent->get('class').' aciq-history');
         $this->subscribe('getPluginTwigPath', 'twigQuestionText');
         $newText = Yii::app()->twigRenderer->renderPartial(
             '/subviews/survey/question_subviews/question_text_iterativequestion.twig',
             array(
                 'historyId' => $historyId,
                 'questionText' => $questionText,
-                'historyText' => $questionHelp,
                 'questionClass' => $questionClass
             )
         );
         $oEvent->set('text',$newText);
+        $newHelp = Yii::app()->twigRenderer->renderPartial(
+            '/subviews/survey/question_subviews/question_help_iterativequestion.twig',
+            array(
+                'historyId' => $historyId,
+                'historyText' => $questionHelp,
+                'questionClass' => $questionClass
+            )
+        );
+        $oEvent->set('help',$newHelp);
+        if(!Yii::app()->clientScript->hasPackage('autoCommentIterativeQuestionnaire')) {
+            Yii::setPathOfAlias('autoCommentIterativeQuestionnaire',dirname(__FILE__));
+            Yii::app()->clientScript->addPackage( 'autoCommentIterativeQuestionnaire', array(
+                'basePath'    => 'autoCommentIterativeQuestionnaire.assets',
+                'css'         => array('autoCommentIterativeQuestionnaire.css'),
+            ));
+        }
+        Yii::app()->getClientScript()->registerPackage('autoCommentIterativeQuestionnaire');
     }
 
     /** append directory to twig */
@@ -1622,11 +1637,42 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             $oAttribute->attribute = "iterativeQuestion";
         }
         $oAttribute->value = 1;
-        if($oAttribute->save()) {
-            return true;
-        } else {
+        if(!$oAttribute->save()) {
             $this->addResult(sprintf($this->gT("Unable to set %s iterativeQuestion"),$iQid),'error',$oAttribute->getErrors());
             $this->log(\CVarDumper::dumpAsString($oAttribute->getErrors()),'error');
+            return;
+        }
+        $this->setQuestionHistoryCssClass($iQid);
+        return true;
+    }
+
+    /**
+     * Add the bootstrap classes for history question in cssclass question attribute
+     * Keep the existing classes
+     * @param integer $iQid
+     * @return void
+     */
+    private function setQuestionHistoryCssClass($iQid)
+    {
+        $aHistoryClasses = array('mb-0');
+        $oAttribute = QuestionAttribute::model()->find(
+            "qid=:qid AND attribute='cssclass'",
+            array(":qid" => $iQid)
+        );
+        if(!$oAttribute) {
+            $oAttribute = new QuestionAttribute;
+            $oAttribute->qid = $iQid;
+            $oAttribute->attribute = "cssclass";
+            $oAttribute->value = "";
+        }
+        $aClasses = preg_split('/\s+/', trim((string) $oAttribute->value), -1, PREG_SPLIT_NO_EMPTY);
+        $aNewClasses = array_diff($aHistoryClasses, $aClasses);
+        if(empty($aNewClasses)) {
+            return;
+        }
+        $oAttribute->value = trim(implode(" ", array_merge($aClasses, $aNewClasses)));
+        if(!$oAttribute->save()) {
+            $this->addResult(sprintf($this->gT("Unable to set %s cssclass"),$iQid),'warning',$oAttribute->getErrors());
         }
     }
 

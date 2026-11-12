@@ -1,0 +1,12 @@
+{# Set the help updated for Iterative Question : the history, shown/hidden by the question text
+  Available param
+    - historyId : identifier for the history
+    - historyText :  the text of history (saved in question help)
+    - questionClass : the CSS class attribute to allow specific update
+#}
+<div class="collapse show" id="{{ historyId }}" aria-labelledby="{{ historyId }}-header">
+  {# bg-body : same background than the page (bootstrap 5.1 and 5.3, dark mode compatible) #}
+  <div class="card card-body bg-body">
+    {{ historyText }}
+  </div>
+</div>

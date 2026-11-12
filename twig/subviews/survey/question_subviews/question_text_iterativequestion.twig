@@ -1,21 +1,9 @@
-{# Set the text updated for Iterative Question
+{# Set the text updated for Iterative Question : the whole text show/hide the history (in question help)
   Available param
     - historyId : identifier for the history
     - questionText : the original question text
-    - historyText :  the text of history (saved in question help)
     - questionClass : the CSS class attribute to allow specific update
 #}
-<div class="accordion">
-  <div class="accordion-item">
-    <div class="accordion-header" id="{{ historyId }}-header">
-      <a class="accordion-button text-decoration-none" href="#{{ historyId }}" role="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="{{ historyId }}">
-        {{ questionText }}
-      </a>
-    </div>
-    <div class="accordion-collapse collapse show" id="{{ historyId }}" aria-labelledby="{{ historyId }}-header">
-      <div class="accordion-body">
-        {{ historyText }}
-      </div>
-    </div>
-  </div>
-</div>
+<a class="aciq-history-toggle d-block text-reset text-decoration-none" id="{{ historyId }}-header" href="#{{ historyId }}" role="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="{{ historyId }}">
+  {{ questionText }}
+</a>
