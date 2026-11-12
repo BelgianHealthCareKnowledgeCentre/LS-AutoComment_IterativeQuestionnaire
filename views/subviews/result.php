@@ -1,22 +1,38 @@
 <!-- RESULT LIST -->
-<?php if(count($aResult['success'])){ ?>
-    <div class=''><strong class="badge bg-success"><?php echo $lang['Success'] ?></strong><ul class="">
-    <?php foreach($aResult['success'] as $string) { ?>
-        <li><?php echo $string ?></li>
-    <?php } ?>
-    </ul></div>
-<?php } ?>
-<?php if(count($aResult['warning'])){ ?>
-    <div class=''><strong class="badge bg-warning"><?php echo $lang['Warning'] ?></strong><ul>
-    <?php foreach($aResult['warning'] as $string) { ?>
-        <li><?php echo $string ?></li>
-    <?php } ?>
-    </ul></div>
-<?php } ?>
-<?php if(count($aResult['error'])){ ?>
-    <div class=''><strong class="badge bg-danger"><?php echo $lang['Error'] ?></strong><ul>
-    <?php foreach($aResult['error'] as $string) { ?>
-        <li><?php echo $string ?></li>
-    <?php } ?>
-    </ul></div>
+<?php
+$aResultStates = array(
+    'success' => array(
+        'label' => $lang['Success'],
+        'detail' => $lang['Actions done successfully.'],
+        'context' => 'success',
+    ),
+    'warning' => array(
+        'label' => $lang['Warning'],
+        'detail' => $lang['Actions done, but with some warnings.'],
+        'context' => 'warning',
+    ),
+    'error' => array(
+        'label' => $lang['Error'],
+        'detail' => $lang['Actions that could not be done.'],
+        'context' => 'danger',
+    ),
+);
+foreach ($aResultStates as $sResultState => $aResultState) {
+    if (empty($aResult[$sResultState])) {
+        continue;
+    }
+    ?>
+    <div class="card mb-3 border-<?php echo $aResultState['context'] ?>">
+        <div class="card-header">
+            <strong class="badge bg-<?php echo $aResultState['context'] ?>"><?php echo $aResultState['label'] ?></strong>
+            <?php echo $aResultState['detail'] ?>
+        </div>
+        <div class="card-body">
+            <ul class="mb-0">
+            <?php foreach ($aResult[$sResultState] as $string) { ?>
+                <li><?php echo $string ?></li>
+            <?php } ?>
+            </ul>
+        </div>
+    </div>
 <?php } ?>

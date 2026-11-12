@@ -766,6 +766,9 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             "Success" => $this->gT("Success"),
             "Warning" => $this->gT("Warning"),
             "Error" => $this->gT("Error"),
+            "Actions done successfully." => $this->gT("Actions done successfully."),
+            "Actions done, but with some warnings." => $this->gT("Actions done, but with some warnings."),
+            "Actions that could not be done." => $this->gT("Actions that could not be done."),
         );
         $aData['surveyid']=$aData['iSurveyID']=$aData['iSurveyId'] = $this->iSurveyId;
         $aData['bSurveyActivated']=$this->bSurveyActivated;
