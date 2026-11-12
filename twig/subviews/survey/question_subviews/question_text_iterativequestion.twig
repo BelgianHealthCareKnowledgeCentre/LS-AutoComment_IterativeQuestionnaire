@@ -1,9 +1,24 @@
-{# Set the text updated for Iterative Question : the whole text show/hide the history (in question help)
-  Available param
-    - historyId : identifier for the history
-    - questionText : the original question text
-    - questionClass : the CSS class attribute to allow specific update
+{#
+  autoCommentIterativeQuestionnaire plugin : question text of an history question (iterative questionnaire)
+  The whole question text show/hide the history, the history is in the question help
+  (see question_help_iterativequestion.twig).
+  This file can be overridden in a survey theme : views/subviews/survey/question_subviews/question_text_iterativequestion.twig
+
+  Available param : aIterativeQuestion (array)
+    - surveyId : survey id
+    - qid : question id
+    - gid : group id
+    - code : question code (title)
+    - type : question type (always X : text display)
+    - language : current language
+    - historyId : id of the history block (in question help)
+    - headerId : id of the toggle element (this element)
+    - expanded : (boolean) history is shown by default
+    - questionText : the original question text (HTML)
+    - historyText : the history (HTML, saved in question help)
+    - questionClass : the original question CSS class(es)
+  The question container get the CSS class aciq-history.
 #}
-<a class="aciq-history-toggle d-block text-reset text-decoration-none" id="{{ historyId }}-header" href="#{{ historyId }}" role="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="{{ historyId }}">
-  {{ questionText }}
+<a class="aciq-history-toggle d-block text-reset text-decoration-none{% if not aIterativeQuestion.expanded %} collapsed{% endif %}" id="{{ aIterativeQuestion.headerId }}" href="#{{ aIterativeQuestion.historyId }}" role="button" data-bs-toggle="collapse" aria-expanded="{{ aIterativeQuestion.expanded ? 'true' : 'false' }}" aria-controls="{{ aIterativeQuestion.historyId }}">
+  {{ aIterativeQuestion.questionText }}
 </a>

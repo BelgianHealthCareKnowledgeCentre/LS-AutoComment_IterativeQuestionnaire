@@ -228,27 +228,32 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             return;
         }
         $historyId = "ciq-history-".$oEvent->get('qid');
-        $questionText = $oEvent->get('text');
-        $questionHelp = $oEvent->get('help');
-        $questionClass = $oEvent->get('class');
+        $aIterativeQuestion = array(
+            'surveyId' => $oEvent->get('surveyId'),
+            'qid' => $oEvent->get('qid'),
+            'gid' => $oEvent->get('gid'),
+            'code' => $oEvent->get('code'),
+            'type' => $oEvent->get('type'),
+            'language' => App()->getLanguage(),
+            'historyId' => $historyId,
+            'headerId' => $historyId . "-header",
+            'expanded' => true,
+            'questionText' => $oEvent->get('text'),
+            'historyText' => $oEvent->get('help'),
+            'questionClass' => $oEvent->get('class'),
+        );
         $oEvent->set('class',$oEvent->get('class').' aciq-history');
         $this->subscribe('getPluginTwigPath', 'twigQuestionText');
-        $newText = Yii::app()->twigRenderer->renderPartial(
+        /* Load the survey theme : twig renderer use the last Template instance, allow theme to override plugin twig files */
+        Template::getInstance(null, $oEvent->get('surveyId'));
+        $newText =Yii::app()->twigRenderer->renderPartial(
             '/subviews/survey/question_subviews/question_text_iterativequestion.twig',
-            array(
-                'historyId' => $historyId,
-                'questionText' => $questionText,
-                'questionClass' => $questionClass
-            )
+            array('aIterativeQuestion' => $aIterativeQuestion)
         );
         $oEvent->set('text',$newText);
         $newHelp = Yii::app()->twigRenderer->renderPartial(
             '/subviews/survey/question_subviews/question_help_iterativequestion.twig',
-            array(
-                'historyId' => $historyId,
-                'historyText' => $questionHelp,
-                'questionClass' => $questionClass
-            )
+            array('aIterativeQuestion' => $aIterativeQuestion)
         );
         $oEvent->set('help',$newHelp);
         if(!Yii::app()->clientScript->hasPackage('autoCommentIterativeQuestionnaire')) {
