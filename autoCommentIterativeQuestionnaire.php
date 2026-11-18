@@ -1261,7 +1261,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
                             if ($oQuestionL10nHistory->save(true, array('help'))) {
                                 $aSuccessLang[] = $sLang;
                             } else {
-                                $this->addResult(sprintf($this->gT("Unable to update history of %s for language %s."), $iQid, $sLang), 'error', $oQuestionL10nHistory->getErrors());
+                                $this->addResult(sprintf($this->gT("Unable to update history of %s for language %s."), $iQid, $sLang), 'error', $oQuestionL10nHistory);
                             }
                         }
                         $this->setQuestionDelphi($oQuestion->qid);
@@ -1556,9 +1556,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase
 
         $oSurvey = Survey::model()->findByPk($this->iSurveyId);
         if ($oQuestion->save()) {
-            if ($oTransaction) {
-                $oTransaction->commit();
-            }
             $iQuestionId = $oQuestion->qid;
 
             $aLang = $oSurvey->getAllLanguages();
@@ -1618,8 +1615,18 @@ class autoCommentIterativeQuestionnaire extends PluginBase
                 $oLangQuestion->help = "";
                 $oLangQuestion->language = $sLang;
                 if (!$oLangQuestion->save()) {
+                    /* Revert question, translations and renumbering : question must exist in all languages */
+                    if ($oTransaction) {
+                        $oTransaction->rollback();
+                    }
+                    $this->addResult(sprintf($this->gT("Unable to create question %s for language %s, probably a database issue: the creation was cancelled, run “Check data integrity” in LimeSurvey and try again."), $sCode . $sType, $sLang), 'error', $oLangQuestion);
+                    $this->log("Unable to create question {$sCode}{$sType} for language {$sLang}", 'error');
                     $this->log(\CVarDumper::dumpAsString($oLangQuestion->getErrors()), 'error');
+                    return false;
                 }
+            }
+            if ($oTransaction) {
+                $oTransaction->commit();
             }
             $this->addResult(sprintf($this->gT("Created question %s."), $sCode . $sType), 'success');
             return $iQuestionId;
@@ -1628,7 +1635,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
         if ($oTransaction) {
             $oTransaction->rollback();
         }
-        $this->addResult("Unable to create question {$sCode}{$sType}, please contact the software developer.", 'error', $oQuestion->getErrors());
+        $this->addResult(sprintf($this->gT("Unable to create question %s, probably a database issue: the creation was cancelled, run “Check data integrity” in LimeSurvey and try again."), $sCode . $sType), 'error', $oQuestion);
         $this->log("Unable to create question {$sCode}{$sType}", 'error');
         $this->log(\CVarDumper::dumpAsString($oQuestion->getErrors()), 'error');
     }
@@ -1654,7 +1661,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
         if ($oAttribute->save()) {
             return true;
         } else {
-            $this->addResult("Unable to set {$iQid} hidden", 'error', $oAttribute->getErrors());
+            $this->addResult("Unable to set {$iQid} hidden", 'error', $oAttribute);
         }
     }
     private function setQuestionDelphi($iQid)
@@ -1677,7 +1684,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
         }
         $oAttribute->value = 1;
         if (!$oAttribute->save()) {
-            $this->addResult(sprintf($this->gT("Unable to set %s iterativeQuestion"), $iQid), 'error', $oAttribute->getErrors());
+            $this->addResult(sprintf($this->gT("Unable to set %s iterativeQuestion"), $iQid), 'error', $oAttribute);
             $this->log(\CVarDumper::dumpAsString($oAttribute->getErrors()), 'error');
             return;
         }
@@ -1712,7 +1719,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
         }
         $oAttribute->value = trim(rtrim((string) $oAttribute->value) . " " . implode(" ", $aNewClasses));
         if (!$oAttribute->save()) {
-            $this->addResult(sprintf($this->gT("Unable to set %s cssclass"), $iQid), 'warning', $oAttribute->getErrors());
+            $this->addResult(sprintf($this->gT("Unable to set %s cssclass"), $iQid), 'warning', $oAttribute);
         }
     }
 
@@ -2150,11 +2157,18 @@ class autoCommentIterativeQuestionnaire extends PluginBase
      * Adding a result
      * @param string $sTring
      * @param string $sType (error|warning|success)
-     * @param mixed $oTrace
-     * @retrun void
+     * @param mixed $oTrace : model with validation errors (shown with message) or data to log
+     * @return void
      */
     private function addResult($sString, $sType = 'info', $oTrace = null)
     {
+        if ($oTrace instanceof CModel) {
+            /* Validation errors shown with the message (encoded by errorSummary) */
+            if (is_string($sString) && $sString && $oTrace->hasErrors()) {
+                $sString .= CHtml::errorSummary($oTrace, '', '', array('class' => 'small'));
+            }
+            $oTrace = $oTrace->getErrors();
+        }
         if (in_array($sType, array('success','info','warning','error')) && is_string($sString) && $sString) {
             $this->aResult[$sType][] = $sString;
         } elseif (is_numeric($sType)) {

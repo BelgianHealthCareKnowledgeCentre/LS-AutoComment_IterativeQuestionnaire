@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: autoCommentIterativeQuestionnaire\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 10:59+0100\n"
+"POT-Creation-Date: 2026-11-18 12:08+0100\n"
 "PO-Revision-Date: 2018-05-03 18:09+0200\n"
 "Last-Translator: Denis Chenu <contact@sondages.pro>\n"
 "Language-Team: \n"
@@ -29,13 +29,13 @@ msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:153
 #: autoCommentIterativeQuestionnaire.php:154
-#: autoCommentIterativeQuestionnaire.php:2089
+#: autoCommentIterativeQuestionnaire.php:2094
 msgid "No, do not display it"
 msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:155
 #: autoCommentIterativeQuestionnaire.php:156
-#: autoCommentIterativeQuestionnaire.php:2091
+#: autoCommentIterativeQuestionnaire.php:2096
 msgid "Yes, display it"
 msgstr ""
 
@@ -170,7 +170,7 @@ msgid "Sentence added before old proposal history (%s)"
 msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:375
-#: autoCommentIterativeQuestionnaire.php:1570
+#: autoCommentIterativeQuestionnaire.php:1568
 msgid "Previous proposal and results"
 msgstr ""
 
@@ -182,14 +182,14 @@ msgid ""
 msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:385
-#: autoCommentIterativeQuestionnaire.php:1577
+#: autoCommentIterativeQuestionnaire.php:1575
 msgid "Please explain why."
 msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:396
-#: autoCommentIterativeQuestionnaire.php:1331
-#: autoCommentIterativeQuestionnaire.php:1583
-#: autoCommentIterativeQuestionnaire.php:1598
+#: autoCommentIterativeQuestionnaire.php:1332
+#: autoCommentIterativeQuestionnaire.php:1581
+#: autoCommentIterativeQuestionnaire.php:1596
 msgid "Previous comment(s)."
 msgstr ""
 
@@ -334,7 +334,7 @@ msgid "Total"
 msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:1112
-#: autoCommentIterativeQuestionnaire.php:1392
+#: autoCommentIterativeQuestionnaire.php:1393
 #, php-format
 msgid "%s exist in survey."
 msgstr ""
@@ -367,13 +367,13 @@ msgid "Unknow action %s %s %s %s in survey"
 msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:1161
-#: autoCommentIterativeQuestionnaire.php:1407
+#: autoCommentIterativeQuestionnaire.php:1408
 #, php-format
 msgid "Survey is activated : unable to create question %s."
 msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:1170
-#: autoCommentIterativeQuestionnaire.php:1412
+#: autoCommentIterativeQuestionnaire.php:1413
 #, php-format
 msgid ""
 "A question with code %s already exist in your survey, can not create a new "
@@ -410,154 +410,169 @@ msgstr ""
 msgid "Unable to find %s to update history for language %s."
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1263
+#: autoCommentIterativeQuestionnaire.php:1264
 #, php-format
 msgid "Unable to update history of %s for language %s."
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1268
-#: autoCommentIterativeQuestionnaire.php:1297
-#: autoCommentIterativeQuestionnaire.php:1346
-#: autoCommentIterativeQuestionnaire.php:1473
+#: autoCommentIterativeQuestionnaire.php:1269
+#: autoCommentIterativeQuestionnaire.php:1298
+#: autoCommentIterativeQuestionnaire.php:1347
+#: autoCommentIterativeQuestionnaire.php:1474
 #, php-format
 msgid "%s (%s) - question help updated with list of answers."
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1309
-#: autoCommentIterativeQuestionnaire.php:1477
+#: autoCommentIterativeQuestionnaire.php:1310
+#: autoCommentIterativeQuestionnaire.php:1478
 #, php-format
 msgid "%s question help cleared: question was not found in old survey."
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1348
+#: autoCommentIterativeQuestionnaire.php:1349
 #, php-format
 msgid "%s question help was not updated: unable to find question."
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1374
+#: autoCommentIterativeQuestionnaire.php:1375
 #, php-format
 msgid "No question %s in survey"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1398
+#: autoCommentIterativeQuestionnaire.php:1399
 #, php-format
 msgid "%s was hide to respondant"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1400
+#: autoCommentIterativeQuestionnaire.php:1401
 #, php-format
 msgid "%s unable to hide to respondant"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1432
+#: autoCommentIterativeQuestionnaire.php:1433
 #, php-format
 msgid "Unable to create %s question in survey."
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1440
-#: autoCommentIterativeQuestionnaire.php:1485
+#: autoCommentIterativeQuestionnaire.php:1441
+#: autoCommentIterativeQuestionnaire.php:1486
 #, php-format
 msgid "%s was shown to respondant"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1442
-#: autoCommentIterativeQuestionnaire.php:1487
+#: autoCommentIterativeQuestionnaire.php:1443
+#: autoCommentIterativeQuestionnaire.php:1488
 #, php-format
 msgid "%s unable to shown to respondant"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1492
+#: autoCommentIterativeQuestionnaire.php:1493
 #, php-format
 msgid "Unknow action %s for %s in survey"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1508
+#: autoCommentIterativeQuestionnaire.php:1509
 #, php-format
 msgid "Unknow question type for %s."
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1623
+#: autoCommentIterativeQuestionnaire.php:1622
+#, php-format
+msgid ""
+"Unable to create question %s for language %s, probably a database issue: the "
+"creation was cancelled, run “Check data integrity” in LimeSurvey and try "
+"again."
+msgstr ""
+
+#: autoCommentIterativeQuestionnaire.php:1631
 #, php-format
 msgid "Created question %s."
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1679
+#: autoCommentIterativeQuestionnaire.php:1638
+#, php-format
+msgid ""
+"Unable to create question %s, probably a database issue: the creation was "
+"cancelled, run “Check data integrity” in LimeSurvey and try again."
+msgstr ""
+
+#: autoCommentIterativeQuestionnaire.php:1687
 #, php-format
 msgid "Unable to set %s iterativeQuestion"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1714
+#: autoCommentIterativeQuestionnaire.php:1722
 #, php-format
 msgid "Unable to set %s cssclass"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1816
+#: autoCommentIterativeQuestionnaire.php:1823
 #, php-format
 msgid ""
 "%s since LimeSurvey 2.05 title allow only alphanumeric (no space, no dot ..)"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1816
+#: autoCommentIterativeQuestionnaire.php:1823
 #, php-format
 msgid "Invalid title : %s"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1906
+#: autoCommentIterativeQuestionnaire.php:1913
 msgid "Ask the question again in this new round"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1928
+#: autoCommentIterativeQuestionnaire.php:1935
 #, php-format
 msgid "%s : no corresponding question."
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1961
+#: autoCommentIterativeQuestionnaire.php:1967
 msgid "See previous comments"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1963
-#: autoCommentIterativeQuestionnaire.php:1966
+#: autoCommentIterativeQuestionnaire.php:1969
+#: autoCommentIterativeQuestionnaire.php:1972
 msgid "No previous answers"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:1969
+#: autoCommentIterativeQuestionnaire.php:1975
 msgid "No previous question"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2054
+#: autoCommentIterativeQuestionnaire.php:2059
 msgid "Display this question"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2072
+#: autoCommentIterativeQuestionnaire.php:2077
 msgid "Show comments from the previous round (automatic)"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2073
+#: autoCommentIterativeQuestionnaire.php:2078
 msgid "See"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2076
+#: autoCommentIterativeQuestionnaire.php:2081
 msgid "No comments from the previous round (automatic)"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2088
+#: autoCommentIterativeQuestionnaire.php:2093
 msgid "No, do not create it"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2090
+#: autoCommentIterativeQuestionnaire.php:2095
 msgid "Yes, create and display it"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2092
+#: autoCommentIterativeQuestionnaire.php:2097
 msgid "Yes, display it (but don’t update)"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2218
+#: autoCommentIterativeQuestionnaire.php:2223
 msgid "Unable to manage"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2219
-#: autoCommentIterativeQuestionnaire.php:2236
+#: autoCommentIterativeQuestionnaire.php:2224
+#: autoCommentIterativeQuestionnaire.php:2241
 msgid ""
 "This version of the plugin is only usable with LimeSurvey 7 or later. It can "
 "be installed now to be ready for the LimeSurvey update, but it is disabled "
