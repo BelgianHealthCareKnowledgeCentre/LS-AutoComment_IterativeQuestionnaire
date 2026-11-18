@@ -717,7 +717,8 @@ class autoCommentIterativeQuestionnaire extends PluginBase
             }
             $aQuestionsValidations = $oRequest->getPost('validate', array());
             foreach ($aQuestionsValidations as $iQid => $sValue) {
-                $bHidden = QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'", array(":qid" => $iQid));
+                $oAttributeHidden = QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'", array(":qid" => $iQid));
+                $bHidden = $oAttributeHidden && $oAttributeHidden->value;
                 $oQuestion = Question::model()->find("sid=:sid AND qid=:qid and parent_qid = 0", array(":sid" => $this->iSurveyId,":qid" => "{$iQid}"));
                 if ($oQuestion && !$bHidden && $sValue == 'hide') {
                     if ($this->setQuestionHidden($oQuestion->qid)) {
