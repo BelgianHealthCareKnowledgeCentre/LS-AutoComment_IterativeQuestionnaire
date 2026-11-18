@@ -2069,7 +2069,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
             if ($oldAnswerText) {
                 $sLabel = "<strong class='badge bg-info'>{$oQuestion->title}h</strong>"
                         . $this->gT("Show comments from the previous round (automatic)")
-                        . " <a class='badge bg-secondary' role='button' data-bs-toggle='collapse' href='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='collapseExample'><i class='fa fa-eye'> </i> " . $this->gT("See") . "</a> "
+                        . " <a class='badge bg-secondary' role='button' data-bs-toggle='collapse' href='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='previous{$oQuestion->title}'><i class='fa fa-eye'> </i> " . $this->gT("See") . "</a> "
                         . "<div class='collapse' id='previous{$oQuestion->title}'><div class='card card-body text-start small'>$oldAnswerText</div></div>";
             } else {
                 $sLabel = "<span class='badge bg-warning'>{$oQuestion->title}h</span>" . $this->gT("No comments from the previous round (automatic)");
