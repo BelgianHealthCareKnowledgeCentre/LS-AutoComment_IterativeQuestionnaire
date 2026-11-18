@@ -1,8 +1,8 @@
 <!-- VALIDATE FORM -->
-<?php echo CHtml::form($updateUrl, 'post', array('id'=>'validatekce', 'name'=>'validatekce', 'class'=>'form-horizontal', 'enctype'=>'multipart/form-data')); ?>
+<?php echo CHtml::form($updateUrl, 'post', array('id' => 'validatekce', 'name' => 'validatekce', 'class' => 'form-horizontal', 'enctype' => 'multipart/form-data')); ?>
 <?php
 $iCard = 0;
-foreach($aSettings as $legend=>$aSetting) {
+foreach ($aSettings as $legend => $aSetting) {
     $sCardHeaderId = 'aciq-card-header-' . (++$iCard);
     echo CHtml::openTag('div', array('class' => 'card mb-3'));
     echo CHtml::tag('div', array('class' => 'card-header', 'id' => $sCardHeaderId), $legend);
@@ -11,14 +11,14 @@ foreach($aSettings as $legend=>$aSetting) {
         //'id'=>'summary',
         //'prefix' => $pluginClass, This break the label (id!=name)
         'form' => false,
-        'formHtmlOptions'=>array(
-            'class'=>'form-core',
+        'formHtmlOptions' => array(
+            'class' => 'form-core',
         ),
-        'fieldHtmlOptions'=>array(
-            'aria-labelledby'=>$sCardHeaderId,
+        'fieldHtmlOptions' => array(
+            'aria-labelledby' => $sCardHeaderId,
         ),
-        'labelWidth'=>6,
-        'controlWidth'=>6,
+        'labelWidth' => 6,
+        'controlWidth' => 6,
         'settings' => $aSetting,
     ));
     echo CHtml::closeTag('div');
@@ -28,9 +28,9 @@ foreach($aSettings as $legend=>$aSetting) {
         <div class='row'>
           <div class='offset-md-6 submit-buttons'>
             <?php
-              echo CHtml::htmlButton('<i class="fa fa-check" aria-hidden="true"></i> '.$buttons['confirm'],array('type'=>'submit','name'=>'confirm','value'=>'confirm','class'=>'btn btn-primary'));
+              echo CHtml::htmlButton('<i class="fa fa-check" aria-hidden="true"></i> ' . $buttons['confirm'], array('type' => 'submit','name' => 'confirm','value' => 'confirm','class' => 'btn btn-primary'));
               echo " ";
-              echo CHtml::link($buttons['cancel'],Yii::app()->createUrl('admin/survey',array('sa'=>'view','surveyid'=>$surveyid)),array('class'=>'btn btn-danger'));
+              echo CHtml::link($buttons['cancel'], Yii::app()->createUrl('admin/survey', array('sa' => 'view','surveyid' => $surveyid)), array('class' => 'btn btn-danger'));
             ?>
             <?php
             $topbarSubmit = $buttons['confirm'];
