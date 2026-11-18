@@ -1885,11 +1885,12 @@ class autoCommentIterativeQuestionnaire extends PluginBase
                 }
                 $sHtmlTable .= "<tr><th>" . gt("Total") . "</th>";
                 $sHtmlTable .= "<td>{$iTotal}</td>";
-                $sHtmlTable .= "<td>{$iTotal}</td>";
-                $sHtmlTable .= "<td>{$iTotal}</td>";
+                $sTotalPercent = ($iTotal > 0) ? "100%" : "/";
+                $sHtmlTable .= "<td>{$sTotalPercent}</td>";
+                $sHtmlTable .= "<td>{$sTotalPercent}</td>";
                 if ($iTotalValue > 0) {
-                    $sHtmlTable .= "<td>{$iTotalValue}</td>";
-                    $sHtmlTable .= "<td>{$iTotalValue}</td>";
+                    $sHtmlTable .= "<td>100%</td>";
+                    $sHtmlTable .= "<td>100%</td>";
                 }
                 $sHtmlTable .= "</tr>";
                 $sHtmlTable .= "</tbody></table>";
