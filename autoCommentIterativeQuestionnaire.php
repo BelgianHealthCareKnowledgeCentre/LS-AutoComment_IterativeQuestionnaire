@@ -2185,7 +2185,8 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     public function getPluginSettings($getValues = true)
     {
         if (!$this->checkCompatibilityAdmin()) {
-            return $this->getUnusableSettings();
+            /* Only for display : nothing to save ($getValues is false when saving) */
+            return $getValues ? $this->getUnusableSettings() : array();
         }
         return parent::getPluginSettings($getValues);
     }
