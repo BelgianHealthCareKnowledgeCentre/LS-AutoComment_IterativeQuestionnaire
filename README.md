@@ -14,9 +14,20 @@ It can be installed on LimeSurvey 5 and 6, but it is disabled there: the survey 
 - Go to your LimeSurvey Directory (version 7 or later, see Compatibility)
 - Clone in plugins/autoCommentIterativeQuestionnaire directory
 
+To update an existing installation while LimeSurvey 5 or 6 is still installed (before updating LimeSurvey to version 7):
+- Go to plugins/autoCommentIterativeQuestionnaire directory
+- Pull the new version (`git pull`)
+- The plugin is disabled until LimeSurvey is updated to version 7
+
 ### Via ZIP dowload
 - Get the file zip and uncompress it
 - Move the files included to plugins/autoCommentIterativeQuestionnaire directory
+
+To update an existing installation while LimeSurvey 5 or 6 is still installed (before updating LimeSurvey to version 7):
+- Get the new zip file and replace the files in plugins/autoCommentIterativeQuestionnaire directory, or upload it with the plugin manager
+- The plugin is disabled until LimeSurvey is updated to version 7
+
+See [Install and activate a plugin for LimeSurvey](https://extensions.sondages.pro/about/article/install-and-activate-a-plugin-for-limesurvey) for more information.
 
 ## Contribute
 
