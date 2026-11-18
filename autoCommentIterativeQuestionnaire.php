@@ -487,16 +487,29 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         }
         if ($oRequest->getIsPostRequest() && $oRequest->getPost('confirm')) {
             $aQuestionsValidations = $oRequest->getPost('q', array());
+            $bUpdated = false;
+            $bNoAction = true;
             foreach($aQuestionsValidations as $iQid => $aQuestionValidations) {
                 foreach($aQuestionValidations as $sType=>$aQuestionActions) {
                     foreach($aQuestionActions as $sAction=>$sDo) {
-                        if($sDo) {
-                            $this->doQuestion($iQid, $sType, $sAction);
+                        if (!$sDo) {
+                            continue;
+                        }
+                        $bNoAction = false;
+                        /* doQuestion return false on error */
+                        if($this->doQuestion($iQid, $sType, $sAction) !== false) {
+                            $bUpdated = true;
                         }
                     }
                 }
             }
-            Yii::app()->setFlashMessage($this->gT("Survey updated"));
+            if ($bNoAction) {
+                $this->addResult($this->gT("No modification requested."), 'warning');
+            }
+            /* At least one update done, errors are shown in result list */
+            if ($bUpdated) {
+                Yii::app()->setFlashMessage($this->gT("Survey updated"));
+            }
         }
         $oQuestions = $this->getDelphiQuestion();
         $aQuestionsSettings = array();
