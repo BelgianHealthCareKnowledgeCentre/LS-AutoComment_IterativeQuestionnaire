@@ -252,6 +252,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
             'historyId' => $historyId,
             'headerId' => $historyId . "-header",
             'expanded' => true,
+            'toggleLabel' => $this->gT("History from the previous round"),
             'questionText' => $oEvent->get('text'),
             'historyText' => $oEvent->get('help'),
             'questionClass' => $oEvent->get('class'),
@@ -2069,7 +2070,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
             if ($oldAnswerText) {
                 $sLabel = "<strong class='badge bg-info'>{$oQuestion->title}h</strong>"
                         . $this->gT("Show comments from the previous round (automatic)")
-                        . " <a class='badge bg-secondary' role='button' data-bs-toggle='collapse' href='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='previous{$oQuestion->title}'><i class='fa fa-eye'> </i> " . $this->gT("See") . "</a> "
+                        . " <button type='button' class='badge bg-secondary border-0' data-bs-toggle='collapse' data-bs-target='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='previous{$oQuestion->title}'><i class='fa fa-eye' aria-hidden='true'></i> " . $this->gT("See") . "</button> "
                         . "<div class='collapse' id='previous{$oQuestion->title}'><div class='card card-body text-start small'>$oldAnswerText</div></div>";
             } else {
                 $sLabel = "<span class='badge bg-warning'>{$oQuestion->title}h</span>" . $this->gT("No comments from the previous round (automatic)");

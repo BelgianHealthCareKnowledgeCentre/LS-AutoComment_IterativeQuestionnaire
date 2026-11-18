@@ -24,16 +24,9 @@
 .question-container.aciq-history .ls-question-user-help::before {
     display: none;
 }
-/* Chevron on the question text : up when history is shown, down when hidden (bootstrap add collapsed class) */
-.aciq-history-toggle {
-    position: relative;
-    padding-inline-end: 1.5em;
-}
+/* Chevron in the toggle button : up when history is shown, down when hidden (bootstrap add collapsed class) */
 .aciq-history-toggle::after {
     content: "\f077";
-    position: absolute;
-    inset-inline-end: 0;
-    top: 0;
     font-family: FontAwesome;
     font-weight: normal;
 }
