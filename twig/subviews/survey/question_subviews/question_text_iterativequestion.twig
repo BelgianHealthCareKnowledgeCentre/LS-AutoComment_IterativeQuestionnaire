@@ -23,8 +23,9 @@
   @since 4.4.0 Disclosure button (accessibility), all params in aIterativeQuestion array
   @since 4.2.0
 #}
+{# overflow-auto : wide question content (table, image) scroll inside the text (flex item can shrink), the button stay visible #}
 <div class="d-flex align-items-start gap-2">
-  <div class="flex-grow-1">
+  <div class="flex-grow-1 overflow-auto">
     {{ aIterativeQuestion.questionText }}
   </div>
   <button type="button" class="aciq-history-toggle btn btn-sm btn-outline-secondary flex-shrink-0{% if not aIterativeQuestion.expanded %} collapsed{% endif %}" id="{{ aIterativeQuestion.headerId }}" data-bs-toggle="collapse" data-bs-target="#{{ aIterativeQuestion.historyId }}" aria-expanded="{{ aIterativeQuestion.expanded ? 'true' : 'false' }}" aria-controls="{{ aIterativeQuestion.historyId }}">
