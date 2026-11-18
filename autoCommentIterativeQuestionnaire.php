@@ -1154,6 +1154,11 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         $aDelphiCodes = $this->aDelphiCodes;
 
         if ($sAction=='create' || $sAction=='createupdate') {
+            /* Activated survey : no question creation (as LimeSurvey core) */
+            if ($this->bSurveyActivated) {
+                $this->addResult(sprintf($this->gT("Survey is activated : unable to create question %s."), $sCode.$sType), 'error');
+                return false;
+            }
             //Existing question
             $oQuestion = Question::model()->find(
                 "sid=:sid AND title=:title and parent_qid = 0",
@@ -1394,6 +1399,11 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 }
                 return;
             case 'create':
+                /* Activated survey : no question creation (as LimeSurvey core) */
+                if ($this->bSurveyActivated) {
+                    $this->addResult(sprintf($this->gT("Survey is activated : unable to create question %s."), $sCode."h"), 'error');
+                    return false;
+                }
                 //Existing question
                 if($oQuestion) {
                     $this->addResult(sprintf($this->gT("A question with code %s already exist in your survey, can not create a new one"), $sCode."h"),'error');
@@ -1496,11 +1506,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             return false;
         }
         $sNewQuestionType = $this->aDelphiCodes[$sType]['questiontype'];
-        /* Activated survey : only text display question (without column in response table) can be created */
-        if ($this->bSurveyActivated && $sNewQuestionType != "X") {
-            $this->addResult(sprintf($this->gT("Survey is activated : unable to create question %s."), $sCode.$sType), 'error');
-            return false;
-        }
         //Need to renumber all questions on or after this
         $sQuery = "UPDATE {{questions}} SET question_order=question_order+1 WHERE sid=:sid AND gid=:gid AND parent_qid = 0 AND question_order >= :order";
         App()->db->createCommand($sQuery)
@@ -1970,11 +1975,11 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 unset($aOptions['hide']);
                 unset($aOptions['update']);
                 unset($aOptions['show']);
-                /* Activated survey : can not create question with column in response table */
-                if ($this->bSurveyActivated && $this->aDelphiCodes[$sType]['questiontype'] != "X") {
+                /* Activated survey : no question creation */
+                if ($this->bSurveyActivated) {
                     unset($aOptions['create']);
                 }
-                if ($sType=="hist" && $this->bUpdateHistory) {
+                if ($sType=="hist" && $this->bUpdateHistory && !$this->bSurveyActivated) {
                   $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'create';
                 } else {
                   $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'none';
@@ -2089,8 +2094,12 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             } else {
                 unset($aSettings['options']['hide']);
                 unset($aSettings['options']['update']);
-                unset($aSettings['options']['show']); 
-                if($this->bUpdateHistory && $oldAnswerText) {
+                unset($aSettings['options']['show']);
+                /* Activated survey : no question creation */
+                if ($this->bSurveyActivated) {
+                    unset($aSettings['options']['create']);
+                }
+                if($this->bUpdateHistory && $oldAnswerText && !$this->bSurveyActivated) {
                   $aSettings['current'] = 'create';
                 } else {
                   $aSettings['current'] = 'none';
