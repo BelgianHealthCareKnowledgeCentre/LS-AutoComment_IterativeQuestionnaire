@@ -122,6 +122,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         }
         /* Basic settings */
         $this->subscribe('beforeSurveySettings');
+        /* Before LimeSurvey 7 : installed only to allow update before LimeSurvey update, show only the information */
+        if (!$this->checkCompatibilityAdmin()) {
+            return;
+        }
         $this->subscribe('newSurveySettings');
 
         /* Add the link in menu */
@@ -339,6 +343,13 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             throw new CHttpException(403);
         }
         $oEvent = $this->event;
+        if (!$this->checkCompatibilityAdmin()) {
+            $oEvent->set("surveysettings.{$this->id}", array(
+                'name' => get_class($this),
+                'settings' => $this->getUnusableSettings(),
+            ));
+            return;
+        }
         $iSurveyId=$oEvent->get('survey');
         $oSurvey=Survey::model()->findByPk($iSurveyId);
         if(
@@ -459,17 +470,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     public function actionCheck()
     {
         $this->iSurveyId = $this->api->getRequest()->getParam('surveyId');
-        $this->checkAccess();
         if (!$this->checkCompatibilityAdmin()) {
-            $aData = array(
-                'title' => $this->gT("Unable to manage"),
-                'compatibilitydetail' => $this->gT("This plugin can be used for public part but you can not manage settings."),
-            );
-            return $this->_renderPartial(
-                $aData,
-                array("compatibility")
-            );
+            return $this->renderUnusable();
         }
+        $this->checkAccess();
         $this->setBaseLanguage();
         $oRequest = $this->api->getRequest();
         if($oRequest->getPost('cancel')) {
@@ -538,17 +542,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     public function actionSelect()
     {
         $this->iSurveyId = $this->api->getRequest()->getParam('surveyId');
-        $this->checkAccess();
         if (!$this->checkCompatibilityAdmin()) {
-            $aData = array(
-                'title' => $this->gT("Unable to manage"),
-                'compatibilitydetail' => $this->gT("This plugin can be used for public part but you can not manage settings."),
-            );
-            return $this->_renderPartial(
-                $aData,
-                array("compatibility")
-            );
+            return $this->renderUnusable();
         }
+        $this->checkAccess();
         //$baseSchema = SurveyDynamic::model($this->iSurveyId)->getTableSchema();
         $aTables = App()->getApi()->getOldResponseTables($this->iSurveyId);
         if(count($aTables)) {
@@ -604,17 +601,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     public function actionValidate()
     {
         $this->iSurveyId = $this->api->getRequest()->getParam('surveyId');
-        $this->checkAccess();
         if (!$this->checkCompatibilityAdmin()) {
-            $aData = array(
-                'title' => $this->gT("Unable to manage"),
-                'compatibilitydetail' => $this->gT("This plugin can be used for public part but you can not manage settings."),
-            );
-            return $this->_renderPartial(
-                $aData,
-                array("compatibility")
-            );
+            return $this->renderUnusable();
         }
+        $this->checkAccess();
         $this->setBaseLanguage();
         if(Yii::app()->request->getPost('oldsurveytable')) {
             $this->bUpdateHistory=($this->get("updatequestion", 'Survey', $this->iSurveyId,"Y")=="Y");
@@ -686,6 +676,9 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     public function actionUpdate()
     {
         $this->iSurveyId = $this->api->getRequest()->getParam('surveyId');
+        if (!$this->checkCompatibilityAdmin()) {
+            return $this->renderUnusable();
+        }
         $this->checkAccess();
         $this->setBaseLanguage();
         $oRequest = $this->api->getRequest();
@@ -2177,5 +2170,45 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     private function checkCompatibilityAdmin()
     {
         return version_compare(App()->getConfig('versionnumber'), "7.0.0",">=");
+    }
+
+    /** @inheritdoc : show information before LimeSurvey 7 */
+    public function getPluginSettings($getValues = true)
+    {
+        if (!$this->checkCompatibilityAdmin()) {
+            return $this->getUnusableSettings();
+        }
+        return parent::getPluginSettings($getValues);
+    }
+
+    /**
+     * Render the page for admin actions : plugin not usable with this LimeSurvey version
+     * @return string
+     */
+    private function renderUnusable()
+    {
+        $aData = array(
+            'title' => $this->gT("Unable to manage"),
+            'compatibilitydetail' => $this->gT("This version of the plugin is only usable with LimeSurvey 7 or later. It can be installed now to be ready for the LimeSurvey update, but it is disabled until then."),
+        );
+        return $this->_renderPartial($aData, array("compatibility"));
+    }
+
+    /**
+     * Settings with only the information : plugin not usable with this LimeSurvey version
+     * @return array
+     */
+    private function getUnusableSettings()
+    {
+        return array(
+            'unusable' => array(
+                'type' => 'info',
+                'content' => CHtml::tag(
+                    'div',
+                    array('class' => 'alert alert-warning'),
+                    $this->gT("This version of the plugin is only usable with LimeSurvey 7 or later. It can be installed now to be ready for the LimeSurvey update, but it is disabled until then.")
+                ),
+            ),
+        );
     }
 }

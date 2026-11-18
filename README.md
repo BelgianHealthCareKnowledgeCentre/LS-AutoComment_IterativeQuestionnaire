@@ -2,10 +2,16 @@
 
 Module for Lime Survey - Creates automatic comment questions, and for iterative quesitonnaires, create a new questionnaire from a previous round questionnaire
 
+## Compatibility
+
+This version of the plugin works only with LimeSurvey 7 or later.
+
+It can be installed on LimeSurvey 5 and 6, but it is disabled there: the survey settings and the plugin settings only show a message saying that the plugin is not usable with this LimeSurvey version. This allows you to update the plugin before updating LimeSurvey to version 7. The plugin works again as soon as LimeSurvey is updated.
+
 ## Installation
 
 ### Via GIT
-- Go to your LimeSurvey Directory (version up to 3.0)
+- Go to your LimeSurvey Directory (version 7 or later, see Compatibility)
 - Clone in plugins/autoCommentIterativeQuestionnaire directory
 
 ### Via ZIP dowload

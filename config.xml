@@ -14,6 +14,9 @@
     </metadata>
 
     <compatibility>
+        <!-- 5 and 6 : only to allow update of the plugin before LimeSurvey update, not usable -->
+        <version>5</version>
+        <version>6</version>
         <version>7</version>
     </compatibility>
     <updaters disabled="disabled">
