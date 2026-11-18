@@ -27,9 +27,18 @@
 /* Chevron in the toggle button : up when history is shown, down when hidden (bootstrap add collapsed class) */
 .aciq-history-toggle::after {
     content: "\f077";
-    font-family: FontAwesome;
+    font-family: FontAwesome, sans-serif;
     font-weight: normal;
 }
 .aciq-history-toggle.collapsed::after {
     content: "\f078";
+}
+/* Decorative icon : empty alternative text, not read by screen readers (button has its own accessible name) */
+@supports (content: "x" / "") {
+    .aciq-history-toggle::after {
+        content: "\f077" / "";
+    }
+    .aciq-history-toggle.collapsed::after {
+        content: "\f078" / "";
+    }
 }
