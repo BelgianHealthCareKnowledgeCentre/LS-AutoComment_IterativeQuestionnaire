@@ -1702,12 +1702,13 @@ class autoCommentIterativeQuestionnaire extends PluginBase
             $oAttribute->attribute = "cssclass";
             $oAttribute->value = "";
         }
+        /* Parsed classes only to find missing ones : keep the original value (can contain expression) */
         $aClasses = preg_split('/\s+/', trim((string) $oAttribute->value), -1, PREG_SPLIT_NO_EMPTY);
         $aNewClasses = array_diff($aHistoryClasses, $aClasses);
         if (empty($aNewClasses)) {
             return;
         }
-        $oAttribute->value = trim(implode(" ", array_merge($aClasses, $aNewClasses)));
+        $oAttribute->value = trim(rtrim((string) $oAttribute->value) . " " . implode(" ", $aNewClasses));
         if (!$oAttribute->save()) {
             $this->addResult(sprintf($this->gT("Unable to set %s cssclass"), $iQid), 'warning', $oAttribute->getErrors());
         }
