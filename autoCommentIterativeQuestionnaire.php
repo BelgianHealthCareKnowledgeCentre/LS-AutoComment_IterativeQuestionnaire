@@ -1230,7 +1230,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase
                     }
                     break;
                 case 'hist':
-                    $bGoood = true;
                     $oQuestionBase = Question::model()->find(
                         "qid=:qid and parent_qid = 0",
                         array(":qid" => $iQid)
@@ -1242,30 +1241,31 @@ class autoCommentIterativeQuestionnaire extends PluginBase
                                 "qid=:qid AND language=:language",
                                 array(":qid" => $iQid, ":language" => $sLang)
                             );
-                            if ($oQuestionL10nBase) {
-                                $newQuestionHelp = $oQuestionL10nBase->question;
-                                if ($oldAnswerTable = $this->getOldAnswerTable($oQuestionBase->qid, $oQuestionBase->type, $sLang)) {
-                                    $newQuestionHelp .= "<hr>";
-                                    $newQuestionHelp .= $oldAnswerTable;
-                                }
-                                $newQuestionHelp = "<div class='aciq-content'>" . $newQuestionHelp . "</div>";
-                                QuestionL10n::model()->updateAll(
-                                    array('help' => $newQuestionHelp),
-                                    "qid=:qid AND language=:language",
-                                    array(":qid" => $oQuestion->qid, ":language" => $sLang)
-                                );
+                            /* Translation of the history question to be updated */
+                            $oQuestionL10nHistory = QuestionL10n::model()->find(
+                                "qid=:qid AND language=:language",
+                                array(":qid" => $oQuestion->qid, ":language" => $sLang)
+                            );
+                            if (!$oQuestionL10nBase || !$oQuestionL10nHistory) {
+                                $this->addResult(sprintf($this->gT("Unable to find %s to update history for language %s."), $iQid, $sLang), 'error');
+                                continue;
+                            }
+                            $newQuestionHelp = $oQuestionL10nBase->question;
+                            if ($oldAnswerTable = $this->getOldAnswerTable($oQuestionBase->qid, $oQuestionBase->type, $sLang)) {
+                                $newQuestionHelp .= "<hr>";
+                                $newQuestionHelp .= $oldAnswerTable;
+                            }
+                            $oQuestionL10nHistory->help = "<div class='aciq-content'>" . $newQuestionHelp . "</div>";
+                            if ($oQuestionL10nHistory->save()) {
                                 $aSuccessLang[] = $sLang;
                             } else {
-                                $this->addResult(sprintf($this->gT("Unable to find %s to update history for language %s."), $iQid, $sLang), 'error');
+                                $this->addResult(sprintf($this->gT("Unable to update history of %s for language %s."), $iQid, $sLang), 'error', $oQuestionL10nHistory->getErrors());
                             }
                         }
                         $this->setQuestionDelphi($oQuestion->qid);
-                        $this->addResult(sprintf($this->gT("%s (%s) - question help updated with list of answers."), $oQuestionBase->title . $sType, join(",", $aSuccessLang)), 'success');
-                    } else {
-                        $bGoood = false;
-                    }
-                    if ($bGoood) {
-                        $this->addResult(sprintf($this->gT("%s (%s) - question help updated ."), $oQuestionBase->title . $sType, join(",", $aLangs)), 'success');
+                        if (!empty($aSuccessLang)) {
+                            $this->addResult(sprintf($this->gT("%s (%s) - question help updated with list of answers."), $oQuestionBase->title . $sType, join(",", $aSuccessLang)), 'success');
+                        }
                     }
                     break;
                 case 'comm':
