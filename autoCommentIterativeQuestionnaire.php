@@ -808,10 +808,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase
     }
 
     /**
-     * return the column name of a simple question if it exist in schema
-     * @param CDbTableSchema
-     * @param integer
-     * @return string|null
+     * return the column metadata of a simple question if it exist in schema
+     * @param CDbTableSchema $oldSchema
+     * @param integer $iQid
+     * @return CDbColumnSchema|null
      */
     private function getOldField(CDbTableSchema $oldSchema, $iQid)
     {
