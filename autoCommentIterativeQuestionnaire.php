@@ -1257,7 +1257,8 @@ class autoCommentIterativeQuestionnaire extends PluginBase
                                 $newQuestionHelp .= $oldAnswerTable;
                             }
                             $oQuestionL10nHistory->help = "<div class='aciq-content'>" . $newQuestionHelp . "</div>";
-                            if ($oQuestionL10nHistory->save()) {
+                            /* Validate and save only help : other fields (question …) are not updated */
+                            if ($oQuestionL10nHistory->save(true, array('help'))) {
                                 $aSuccessLang[] = $sLang;
                             } else {
                                 $this->addResult(sprintf($this->gT("Unable to update history of %s for language %s."), $iQid, $sLang), 'error', $oQuestionL10nHistory->getErrors());
