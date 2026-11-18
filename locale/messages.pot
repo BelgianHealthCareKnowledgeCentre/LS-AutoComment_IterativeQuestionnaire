@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: autoCommentIterativeQuestionnaire\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 12:08+0100\n"
+"POT-Creation-Date: 2026-11-18 12:24+0100\n"
 "PO-Revision-Date: 2018-05-03 18:09+0200\n"
 "Last-Translator: Denis Chenu <contact@sondages.pro>\n"
 "Language-Team: \n"
@@ -29,13 +29,13 @@ msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:153
 #: autoCommentIterativeQuestionnaire.php:154
-#: autoCommentIterativeQuestionnaire.php:2094
+#: autoCommentIterativeQuestionnaire.php:2095
 msgid "No, do not display it"
 msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:155
 #: autoCommentIterativeQuestionnaire.php:156
-#: autoCommentIterativeQuestionnaire.php:2096
+#: autoCommentIterativeQuestionnaire.php:2097
 msgid "Yes, display it"
 msgstr ""
 
@@ -527,6 +527,7 @@ msgid "%s : no corresponding question."
 msgstr ""
 
 #: autoCommentIterativeQuestionnaire.php:1967
+#: autoCommentIterativeQuestionnaire.php:2079
 msgid "See previous comments"
 msgstr ""
 
@@ -543,36 +544,32 @@ msgstr ""
 msgid "Display this question"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2077
+#: autoCommentIterativeQuestionnaire.php:2078
 msgid "Show comments from the previous round (automatic)"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2078
-msgid "See"
-msgstr ""
-
-#: autoCommentIterativeQuestionnaire.php:2081
+#: autoCommentIterativeQuestionnaire.php:2082
 msgid "No comments from the previous round (automatic)"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2093
+#: autoCommentIterativeQuestionnaire.php:2094
 msgid "No, do not create it"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2095
+#: autoCommentIterativeQuestionnaire.php:2096
 msgid "Yes, create and display it"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2097
+#: autoCommentIterativeQuestionnaire.php:2098
 msgid "Yes, display it (but don’t update)"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2223
+#: autoCommentIterativeQuestionnaire.php:2238
 msgid "Unable to manage"
 msgstr ""
 
-#: autoCommentIterativeQuestionnaire.php:2224
-#: autoCommentIterativeQuestionnaire.php:2241
+#: autoCommentIterativeQuestionnaire.php:2239
+#: autoCommentIterativeQuestionnaire.php:2256
 msgid ""
 "This version of the plugin is only usable with LimeSurvey 7 or later. It can "
 "be installed now to be ready for the LimeSurvey update, but it is disabled "
