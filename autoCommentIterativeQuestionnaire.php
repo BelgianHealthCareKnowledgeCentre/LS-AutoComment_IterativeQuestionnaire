@@ -1507,6 +1507,8 @@ class autoCommentIterativeQuestionnaire extends PluginBase
             return false;
         }
         $sNewQuestionType = $this->aDelphiCodes[$sType]['questiontype'];
+        /* Renumbering and question save in one transaction (if not already in a transaction) */
+        $oTransaction = App()->db->getCurrentTransaction() ? null : App()->db->beginTransaction();
         //Need to renumber all questions on or after this
         $sQuery = "UPDATE {{questions}} SET question_order=question_order+1 WHERE sid=:sid AND gid=:gid AND parent_qid = 0 AND question_order >= :order";
         App()->db->createCommand($sQuery)
@@ -1551,6 +1553,9 @@ class autoCommentIterativeQuestionnaire extends PluginBase
 
         $oSurvey = Survey::model()->findByPk($this->iSurveyId);
         if ($oQuestion->save()) {
+            if ($oTransaction) {
+                $oTransaction->commit();
+            }
             $iQuestionId = $oQuestion->qid;
 
             $aLang = $oSurvey->getAllLanguages();
@@ -1615,6 +1620,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase
             }
             $this->addResult(sprintf($this->gT("Created question %s."), $sCode . $sType), 'success');
             return $iQuestionId;
+        }
+        /* Revert renumbering */
+        if ($oTransaction) {
+            $oTransaction->rollback();
         }
         $this->addResult("Unable to create question {$sCode}{$sType}, please contact the software developer.", 'error', $oQuestion->getErrors());
         $this->log("Unable to create question {$sCode}{$sType}", 'error');
