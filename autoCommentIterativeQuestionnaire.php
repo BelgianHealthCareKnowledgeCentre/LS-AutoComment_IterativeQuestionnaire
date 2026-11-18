@@ -5,10 +5,10 @@
  * Creates automatic comment questions, and for iterative quesitonnaires, create a new questionnaire from a previous round questionnaire
  *
  * @author Denis Chenu <denis@sondages.pro>
- * @copyright 2014-2022 Denis Chenu <http://sondages.pro>
- * @copyright 2014-2022 Belgian Health Care Knowledge Centre (KCE) <http://kce.fgov.be>
+ * @copyright 2014-2026 Denis Chenu <http://sondages.pro>
+ * @copyright 2014-2026 Belgian Health Care Knowledge Centre (KCE) <http://kce.fgov.be>
  * @license AGPL v3
- * @version 4.2.2
+ * @version 4.4.0
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
 {
     protected $storage = 'DbStorage';
     protected static $name = 'autoCommentIterativeQuestionnaire';
-    protected static $description = 'Creates automatic comment questions, and for iterative quesitonnaires, create a new questionnaire from a previous round questionnaire - v3.0';
+    protected static $description = 'Creates automatic comment questions, and for iterative quesitonnaires, create a new questionnaire from a previous round questionnaire';
 
     /** @inheritdoc */
     public $allowedPublicMethods = array(

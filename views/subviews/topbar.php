@@ -4,6 +4,8 @@
  * @var string|null $topbarSubmit label of the submit button, null to not show it
  * @var string $topbarCancel label of the cancel button
  * @var integer $surveyid
+ *
+ * @since 4.4.0
  */
 ?>
 <div class='d-none' data-aciq-moveto='topbar'>

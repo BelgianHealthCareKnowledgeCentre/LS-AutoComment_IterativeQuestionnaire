@@ -1,3 +1,13 @@
+<?php
+
+/**
+ * Survey selection form : old response table to be used
+ *
+ * @since 4.4.0 Bootstrap 5 (LimeSurvey 7) : card, topbar buttons
+ * @since 1.0.0
+ */
+
+?>
 <div class="row">
     <div class="col-lg-12 content-right">
         <h3 id="aciq-select-title"><?php echo $title ?></h3>

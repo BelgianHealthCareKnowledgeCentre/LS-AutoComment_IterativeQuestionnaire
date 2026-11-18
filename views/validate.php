@@ -1,3 +1,13 @@
+<?php
+
+/**
+ * Validation page : result list and form
+ *
+ * @since 4.4.0 Bootstrap 5 (LimeSurvey 7)
+ * @since 1.0.0
+ */
+
+?>
 <div class="row">
     <div class="col-12">
     <h3><?php echo $title ?></h3>

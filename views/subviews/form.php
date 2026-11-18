@@ -1,3 +1,13 @@
+<?php
+
+/**
+ * Validation form : one card by question
+ *
+ * @since 4.4.0 Bootstrap 5 (LimeSurvey 7) : card with aria-labelledby, topbar buttons
+ * @since 1.0.0
+ */
+
+?>
 <!-- VALIDATE FORM -->
 <?php echo CHtml::form($updateUrl, 'post', array('id' => 'validatekce', 'name' => 'validatekce', 'class' => 'form-horizontal', 'enctype' => 'multipart/form-data')); ?>
 <?php

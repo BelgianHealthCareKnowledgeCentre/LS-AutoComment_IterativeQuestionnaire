@@ -1,3 +1,13 @@
+<?php
+
+/**
+ * Result list after submission
+ *
+ * @since 4.4.0 Bootstrap 5 (LimeSurvey 7) : one card by state
+ * @since 1.0.0
+ */
+
+?>
 <!-- RESULT LIST -->
 <?php
 $aResultStates = array(
