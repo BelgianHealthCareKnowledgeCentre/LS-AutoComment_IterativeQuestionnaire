@@ -2071,11 +2071,12 @@ class autoCommentIterativeQuestionnaire extends PluginBase
             } else {
                 $oldAnswerText = null;
             }
-            // Do label
+            // Do label : caption only (rendered in a label element), preview in a separate info setting
+            $sPreview = null;
             if ($oldAnswerText) {
                 $sLabel = "<strong class='badge bg-info'>{$oQuestion->title}h</strong>"
-                        . $this->gT("Show comments from the previous round (automatic)")
-                        . " <button type='button' class='badge bg-secondary border-0' data-bs-toggle='collapse' data-bs-target='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='previous{$oQuestion->title}'><i class='fa fa-eye' aria-hidden='true'></i> " . $this->gT("See") . "</button> "
+                        . $this->gT("Show comments from the previous round (automatic)");
+                $sPreview = "<button type='button' class='badge bg-secondary border-0' data-bs-toggle='collapse' data-bs-target='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='previous{$oQuestion->title}'><i class='fa fa-eye' aria-hidden='true'></i> " . $this->gT("See previous comments") . "</button>"
                         . "<div class='collapse' id='previous{$oQuestion->title}'><div class='card card-body text-start small'>$oldAnswerText</div></div>";
             } else {
                 $sLabel = "<span class='badge bg-warning'>{$oQuestion->title}h</span>" . $this->gT("No comments from the previous round (automatic)");
@@ -2127,6 +2128,13 @@ class autoCommentIterativeQuestionnaire extends PluginBase
                 }
             }
             $aQuestionsSettings["commhist[{$oQuestion->qid}]"] = $aSettings;
+            if ($sPreview) {
+                /* Info setting : not inside a label, not submitted */
+                $aQuestionsSettings["commhistpreview_{$oQuestion->qid}"] = array(
+                    'type' => 'info',
+                    'content' => $sPreview,
+                );
+            }
         }
 
         return $aQuestionsSettings;
