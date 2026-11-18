@@ -435,7 +435,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
         } elseif ($oSurvey && $oSurvey->assessments != 'Y') {
             $aSettings['info'] = array(
                 'type' => 'info',
-                'content' => "<div class='alert alert-warning'><strong>" . gT("Assessments mode not activated") . "</strong> <br />" . sprintf(gT("Assessment mode for this survey is not activated. You can activate it in the %s survey settings %s (tab 'Notification & data management')."), '<a href="' . Yii::app()->createUrl('admin/assessments/', array('sa' => 'index','surveyid' => $iSurveyId)) . '">', '</a>') . "</div>",
+                'content' => "<div class='alert alert-warning'><strong>" . gT("Assessments mode not activated") . "</strong> <br />" . sprintf(gT("Assessment mode for this survey is not activated. You can activate it in the %s survey settings %s (tab 'Notification & data management')."), '<a href="' . Yii::app()->createUrl('assessment/index', array('surveyid' => $iSurveyId)) . '">', '</a>') . "</div>",
             );
             $oEvent->set("surveysettings.{$this->id}", array('name' => get_class($this),'settings' => $aSettings));
         }
@@ -478,8 +478,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
         if ($oRequest->getPost('cancel')) {
             App()->controller->redirect(
                 array(
-                    'admin/survey',
-                    'sa' => 'view',
+                    'surveyAdministration/view',
                     'surveyid' => $this->iSurveyId
                 )
             );
@@ -678,7 +677,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
             LimeExpressionManager::SetDirtyFlag();
             return $this->renderViews($aData, array("validate"));
         } else {
-            App()->controller->redirect(array('/admin/survey/sa/view','surveyid' => $this->iSurveyId));
+            App()->controller->redirect(array('surveyAdministration/view', 'surveyid' => $this->iSurveyId));
         }
     }
     /**
@@ -695,7 +694,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
         $this->setBaseLanguage();
         $oRequest = $this->api->getRequest();
         if ($oRequest->getPost('cancel')) {
-            App()->controller->redirect(array('admin/survey','sa' => 'view','surveyid' => $this->iSurveyId));
+            App()->controller->redirect(array('surveyAdministration/view', 'surveyid' => $this->iSurveyId));
         }
         $oldSchema = null;
         if ($oRequest->getIsPostRequest() && $oRequest->getPost('confirm')) {

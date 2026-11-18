@@ -35,7 +35,7 @@
                     echo CHtml::htmlButton('<i class="fa fa-check" aria-hidden="true"></i> ' . $buttons['validate'], array('type' => 'submit','name' => 'confirm','value' => 'confirm','class' => 'btn btn-primary'));
                     echo " ";
                 }
-                  echo CHtml::link($buttons['cancel'], Yii::app()->createUrl('admin/survey', array('sa' => 'view','surveyid' => $surveyid)), array('class' => 'btn btn-danger'));
+                  echo CHtml::link($buttons['cancel'], Yii::app()->createUrl('surveyAdministration/view', array('surveyid' => $surveyid)), array('class' => 'btn btn-danger'));
                 ?>
                 <?php
                 $topbarSubmit = $buttons['validate'];
