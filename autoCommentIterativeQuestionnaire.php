@@ -2098,7 +2098,8 @@ class autoCommentIterativeQuestionnaire extends PluginBase
                 );
                 unset($aSettings['options']['none']);
                 unset($aSettings['options']['create']);
-                if ($oAttributeHidden && $oAttributeHidden->value && $oldAnswerText) {
+                /* Hidden history question stay hidden by default */
+                if ($oAttributeHidden && $oAttributeHidden->value) {
                     $aSettings['current'] = 'hide';
                 } elseif ($this->bUpdateHistory) {
                     $aSettings['current'] = 'update';
