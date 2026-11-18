@@ -1810,7 +1810,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase
                 array(":qid" => $oQuestion->qid, ":language" => $this->language)
             );
             $sQuestionTextTitle = str_replace("'", '’', FlattenText($oQuestionLanguage ? $oQuestionLanguage->question : ""));
-            $sQuestionText = ellipsize($sQuestionTextTitle, 80);
             if ($oQuestion->title !== preg_replace("/[^_a-zA-Z0-9]/", "", $oQuestion->title)) {
                 $aQuestionsSettings["q_{$oQuestion->qid}"]['type'] = 'info';
                 $aQuestionsSettings["q_{$oQuestion->qid}"]['content'] = CHtml::tag('div', array('class' => 'questiontitle','title' => $sQuestionTextTitle), sprintf($this->gT("%s since LimeSurvey 2.05 title allow only alphanumeric (no space, no dot ..)"), "<strong>" . sprintf($this->gT("Invalid title : %s"), $oQuestion->title) . "</strong>"));
@@ -1933,10 +1932,9 @@ class autoCommentIterativeQuestionnaire extends PluginBase
     * @param $iQid : base question qid
     * @param $sCode : base question title
     * @param $sType : new question type
-    * @param $sValue
-    * @return
+    * @return array
     */
-    private function getComplementValidateQuestionSettings($iQid, $sCode, $sType, $sValue = null)
+    private function getComplementValidateQuestionSettings($iQid, $sCode, $sType)
     {
         $aQuestionsSettings = array();
         $aDelphiCodes = $this->aDelphiCodes;
@@ -2045,7 +2043,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase
             array(":qid" => $oQuestion->qid, ":language" => $this->language)
         );
         $sQuestionTextTitle = Chtml::encode(FlattenText($oQuestionLanguage ? $oQuestionLanguage->question : ""));
-        $sQuestionText = ellipsize($sQuestionTextTitle, 50);
         if ($oQuestion->title !== preg_replace("/[^_a-zA-Z0-9]/", "", $oQuestion->title)) {
             $aQuestionsSettings["q_{$oQuestion->qid}"]['type'] = 'info';
             $aQuestionsSettings["q_{$oQuestion->qid}"]['content'] = CHtml::tag('div', array('class' => 'questiontitle','title' => $sQuestionTextTitle), "<strong>Invalid title : {$oQuestion->title}</strong> : LimeSurvey 2.05 title allow only alphanumeric (no space, no dot ..)");
