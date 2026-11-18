@@ -34,8 +34,10 @@ foreach ($aResultStates as $sResultState => $aResultState) {
     ?>
     <div class="card mb-3 border-<?php echo $aResultState['context'] ?>">
         <div class="card-header">
-            <strong class="badge bg-<?php echo $aResultState['context'] ?>"><?php echo $aResultState['label'] ?></strong>
-            <?php echo $aResultState['detail'] ?>
+            <h2 class="h6 mb-0">
+                <strong class="badge bg-<?php echo $aResultState['context'] ?>"><?php echo $aResultState['label'] ?></strong>
+                <?php echo $aResultState['detail'] ?>
+            </h2>
         </div>
         <div class="card-body">
             <ul class="mb-0">

@@ -15,7 +15,8 @@ $iCard = 0;
 foreach ($aSettings as $legend => $aSetting) {
     $sCardHeaderId = 'aciq-card-header-' . (++$iCard);
     echo CHtml::openTag('div', array('class' => 'card mb-3'));
-    echo CHtml::tag('div', array('class' => 'card-header', 'id' => $sCardHeaderId), $legend);
+    /* Section heading (h2 under the page h1), visual size kept small */
+    echo CHtml::tag('div', array('class' => 'card-header'), CHtml::tag('h2', array('class' => 'h6 mb-0', 'id' => $sCardHeaderId), $legend));
     echo CHtml::openTag('div', array('class' => 'card-body'));
     $this->widget('ext.SettingsWidget.SettingsWidget', array(
         //'id'=>'summary',

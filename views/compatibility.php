@@ -8,7 +8,7 @@
 
 ?>
 <div class="">
-    <h3><?= $title ?></h3>
+    <h1 class="page-title h3"><?= $title ?></h1>
     <div class="alert alert-warning">
         <?= $compatibilitydetail ?>
     </div>

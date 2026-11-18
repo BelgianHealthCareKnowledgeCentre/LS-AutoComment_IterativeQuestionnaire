@@ -669,6 +669,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase
                 'current' => App()->request->getPost('withuncompleted'),
             );
             $aData['aSettings'] = array_merge($aQuestionsSettings, $aSurveySettings);
+            $aData['title'] = $this->gT("Questions validation");
             $aData['buttons'] = array(
                 'confirm' => $this->gT("Confirm update of survey"),
                 'cancel' => $this->gT("Cancel"),
@@ -795,7 +796,9 @@ class autoCommentIterativeQuestionnaire extends PluginBase
         );
         $aData['surveyid'] = $aData['iSurveyID'] = $aData['iSurveyId'] = $this->iSurveyId;
         $aData['bSurveyActivated'] = $this->bSurveyActivated;
-        $aData['title'] = !empty($aData['title']) ? $aData['title']  : $this->gT("Iterative questionnaire");
+        /* Page title (h1) : plugin name, then page name */
+        $sPluginTitle = $this->gT("Iterative questionnaire");
+        $aData['title'] = !empty($aData['title']) ? sprintf($this->gT("%s: %s"), $sPluginTitle, $aData['title']) : $sPluginTitle;
         $aData['aResult'] = $this->aResult;
 
         $content = "";

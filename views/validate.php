@@ -10,7 +10,7 @@
 ?>
 <div class="row">
     <div class="col-12">
-    <h3><?php echo $title ?></h3>
+    <h1 class="page-title h3"><?php echo $title ?></h1>
     <?php
     if ($bSurveyActivated) {
         echo CHtml::tag('div', array('class' => 'alert alert-danger'), $lang["This survey is activated. You can not create question."]);
