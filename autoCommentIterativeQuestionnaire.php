@@ -1,13 +1,14 @@
 <?php
+
 /**
  * autoCommentIterativeQuestionnaire Plugin for LimeSurvey
  * Creates automatic comment questions, and for iterative quesitonnaires, create a new questionnaire from a previous round questionnaire
  *
  * @author Denis Chenu <denis@sondages.pro>
- * @copyright 2014-2025 Denis Chenu <http://sondages.pro>
- * @copyright 2014-2025 Belgian Health Care Knowledge Centre (KCE) <http://kce.fgov.be>
+ * @copyright 2014-2026 Denis Chenu <http://sondages.pro>
+ * @copyright 2014-2026 Belgian Health Care Knowledge Centre (KCE) <http://kce.fgov.be>
  * @license AGPL v3
- * @version 4.2.3
+ * @version 5.0.0
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,11 +21,11 @@
  * GNU General Public License for more details.
  *
  */
-class autoCommentIterativeQuestionnaire extends PluginBase {
-
+class autoCommentIterativeQuestionnaire extends PluginBase
+{
     protected $storage = 'DbStorage';
-    static protected $name = 'autoCommentIterativeQuestionnaire';
-    static protected $description = 'Creates automatic comment questions, and for iterative quesitonnaires, create a new questionnaire from a previous round questionnaire - v3.0';
+    protected static $name = 'autoCommentIterativeQuestionnaire';
+    protected static $description = 'Creates automatic comment questions, and for iterative quesitonnaires, create a new questionnaire from a previous round questionnaire';
 
     /** @inheritdoc */
     public $allowedPublicMethods = array(
@@ -37,25 +38,25 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     /* @var string language to be used */
     private $language = "";
 
-    private $iSurveyId=false;
-    private $bSurveyActivated=false;
-    private $sTableName="";
-    private $sError="Unknow error.";
-    
-    private $bUpdateHistory=false;
-    private static $aValidQuestion=array("!","L","O");
-    private static $aTextQuestion=array("S","T","U");
+    private $iSurveyId = false;
+    private $bSurveyActivated = false;
+    private $sTableName = "";
+    private $sError = "Unknow error.";
+
+    private $bUpdateHistory = false;
+    private static $aValidQuestion = array("!","L","O");
+    private static $aTextQuestion = array("S","T","U");
 
     private $oldSchema;
-    private $aResult=array('success'=>array(),'warning'=>array(),'error'=>array());
+    private $aResult = array('success' => array(),'warning' => array(),'error' => array());
     //~ private $validatescore,$scoreforyes,$scoreforno;
 
-    private $aDelphiCodes=array(
-        'hist'=>array(
-            'questiontype'=>"X",
-            'select'=>array(
-                'label'=>"Display the question (text) from the previous round",
-                'options'=>array(
+    private $aDelphiCodes = array(
+        'hist' => array(
+            'questiontype' => "X",
+            'select' => array(
+                'label' => "Display the question (text) from the previous round",
+                'options' => array(
                     'none' => 'No, do not create it',
                     'hide' => 'No, do not display it',
                     'create' => "Yes, create and display it",
@@ -64,59 +65,69 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 ),
             ),
         ),
-        'comm'=>array(
-            'questiontype'=>"T",
-            'create'=>  false,
-            'select'=>array(
-                    'label'=>"Comment question (automatic)",
-                    'options'=>array(
-                        'none'=>'No creation of this question',
-                        'create'=>"Create question with default text (and Show it)",
+        'comm' => array(
+            'questiontype' => "T",
+            'create' =>  false,
+            'select' => array(
+                    'label' => "Comment question (automatic)",
+                    'options' => array(
+                        'none' => 'No creation of this question',
+                        'create' => "Create question with default text (and Show it)",
                     ),
                 ),
-            'condition'=>"{QCODE}.valueNAOK < 0",
-            'hidevalidate'=>false,
+            'condition' => "{QCODE}.valueNAOK < 0",
+            'hidevalidate' => false,
+        ),
+        /* History of comments of a text question : not for delphi question */
+        'h' => array(
+            'questiontype' => "X",
+            'delphi' => false,
         ),
     );
-    private $aLang=array(
-        'hist'=>array(
-            'view'=>"Show the history question",
-            'createupdate'=>"Create an history question with actual question text",
-            'update'=>"Update history with <strong>actual</strong> question text",
+    private $aLang = array(
+        'hist' => array(
+            'view' => "Show the history question",
+            'createupdate' => "Create an history question with actual question text",
+            'update' => "Update history with <strong>actual</strong> question text",
             ),
-        'comm'=>array(
-            'view'=>"Have a question for comment (Disagree)",
-            'create'=>"Create a question to enter comment (automatic :assesment of question is under 0)",
-            'createupdate'=>"Create a question to enter comment (when disagree : with condition : assesment of question is under 0 (score))",
-            'update'=>"",
+        'comm' => array(
+            'view' => "Have a question for comment (Disagree)",
+            'create' => "Create a question to enter comment (automatic :assesment of question is under 0)",
+            'createupdate' => "Create a question to enter comment (when disagree : with condition : assesment of question is under 0 (score))",
+            'update' => "",
             ),
-        'comh'=>array(
-            'view'=>"Shown the comment for reason of disagree list",
-            'create'=>"Create an empty question for reason of disagree list",
-            'createupdate'=>"Create and update a question for reason of disagree list (only if question have comment)",
-            'update'=>"Update the reason of disagree list",
+        'comh' => array(
+            'view' => "Shown the comment for reason of disagree list",
+            'create' => "Create an empty question for reason of disagree list",
+            'createupdate' => "Create and update a question for reason of disagree list (only if question have comment)",
+            'update' => "Update the reason of disagree list",
             ),
-        'cgd'=>array(
-            'view'=>"Have a question for alternative comment (Agree)",
-            'create'=>"Create a question to enter alternative comment (agree : with condition : assesment of question is upper 0 (score))",
-            'createupdate'=>"Create a question to enter alternative comment (agree : with condition : assesment of question is upper 0 (score))",
-            'update'=>"",
+        'cgd' => array(
+            'view' => "Have a question for alternative comment (Agree)",
+            'create' => "Create a question to enter alternative comment (agree : with condition : assesment of question is upper 0 (score))",
+            'createupdate' => "Create a question to enter alternative comment (agree : with condition : assesment of question is upper 0 (score))",
+            'update' => "",
             ),
-        'cgdh'=>array(
-            'view'=>"Shown the comment for reason of agree list",
-            'create'=>"Create an empty question for reason of agree list",
-            'createupdate'=>"Create and update a question for reason of agree list (only if question have comment)",
-            'update'=>"Update the reason of agree list",
+        'cgdh' => array(
+            'view' => "Shown the comment for reason of agree list",
+            'create' => "Create an empty question for reason of agree list",
+            'createupdate' => "Create and update a question for reason of agree list (only if question have comment)",
+            'update' => "Update the reason of agree list",
             ),
         );
 
     /** @inheritdoc */
-    public function init() {
+    public function init()
+    {
         if (Yii::app() instanceof CConsoleApplication) {
             return;
         }
         /* Basic settings */
         $this->subscribe('beforeSurveySettings');
+        /* Before LimeSurvey 7 : installed only to allow update before LimeSurvey update, show only the information */
+        if (!$this->checkCompatibilityAdmin()) {
+            return;
+        }
         $this->subscribe('newSurveySettings');
 
         /* Add the link in menu */
@@ -126,84 +137,86 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         $this->subscribe('beforeQuestionRender');
 
         // Update own var for language
-        $this->_updateLanguageString();
+        $this->updateLanguageString();
     }
 
     /* Update language string in var */
-    private function _updateLanguageString()
+    private function updateLanguageString()
     {
         $this->sError = $this->gT("Unknow error.");
-        $this->aDelphiCodes=array_merge($this->aDelphiCodes, array(
-            'hist'=>array(
-                'select'=>array(
-                    'label'=>$this->gT("Display the question (text) from the previous round"),
-                    'options'=>array(
-                        'none'=>$this->gT("No, do not display it"),
-                        'hide'=>$this->gT("No, do not display it"),
-                        'create'=>$this->gT("Yes, display it"),
-                        'update'=>$this->gT("Yes, display it"),
-                        'show'=>$this->gT("Yes, display it, but don’t update"),
+        /* Recursive : keep questiontype, condition … and replace only translated strings */
+        $this->aDelphiCodes = array_replace_recursive($this->aDelphiCodes, array(
+            'hist' => array(
+                'select' => array(
+                    'label' => $this->gT("Display the question (text) from the previous round"),
+                    'options' => array(
+                        'none' => $this->gT("No, do not display it"),
+                        'hide' => $this->gT("No, do not display it"),
+                        'create' => $this->gT("Yes, display it"),
+                        'update' => $this->gT("Yes, display it"),
+                        'show' => $this->gT("Yes, display it, but don’t update"),
                     ),
                 ),
             ),
-            'comm'=>array(
-                'select'=>array(
-                    'label'=>$this->gT("Comment question (automatic)"),
-                    'options'=>array(
-                        'none'=>$this->gT("No creation of this question"),
-                        'create'=>$this->gT("Create question with default text (and Show it)"),
+            'comm' => array(
+                'select' => array(
+                    'label' => $this->gT("Comment question (automatic)"),
+                    'options' => array(
+                        'none' => $this->gT("No creation of this question"),
+                        'create' => $this->gT("Create question with default text (and Show it)"),
                     ),
                 ),
             ),
         ));
-        $this->aLang=array(
-            'hist'=>array(
-                'view'=>$this->gT("Show the history question"),
-                'createupdate'=>$this->gT("Create an history question with actual question text"),
-                'update'=>$this->gT("Update history with current question text"),
+        $this->aLang = array(
+            'hist' => array(
+                'view' => $this->gT("Show the history question"),
+                'createupdate' => $this->gT("Create an history question with actual question text"),
+                'update' => $this->gT("Update history with current question text"),
             ),
-            'comm'=>array(
-                'view'=>$this->gT("Have a question for comment (Disagree)"),
-                'create'=>$this->gT("Create a question to enter comment (automatic :assesment of question is under 0)"),
-                'createupdate'=>$this->gT("Create a question to enter comment (when disagree : with condition : assesment of question is under 0 (score))"),
-                'update'=>"",
+            'comm' => array(
+                'view' => $this->gT("Have a question for comment (Disagree)"),
+                'create' => $this->gT("Create a question to enter comment (automatic :assesment of question is under 0)"),
+                'createupdate' => $this->gT("Create a question to enter comment (when disagree : with condition : assesment of question is under 0 (score))"),
+                'update' => "",
             ),
-            'comh'=>array(
-                'view'=>$this->gT("Shown the comment for reason of disagree list"),
-                'create'=>$this->gT("Create an empty question for reason of disagree list"),
-                'createupdate'=>$this->gT("Create and update a question for reason of disagree list (only if question have comment)"),
-                'update'=>$this->gT("Update the reason of disagree list"),
+            'comh' => array(
+                'view' => $this->gT("Shown the comment for reason of disagree list"),
+                'create' => $this->gT("Create an empty question for reason of disagree list"),
+                'createupdate' => $this->gT("Create and update a question for reason of disagree list (only if question have comment)"),
+                'update' => $this->gT("Update the reason of disagree list"),
             ),
-            'cgd'=>array(
-                'view'=>$this->gT("Have a question for alternative comment (Agree)"),
-                'create'=>$this->gT("Create a question to enter alternative comment (agree : with condition : assesment of question is upper 0 (score))"),
-                'createupdate'=>$this->gT("Create a question to enter alternative comment (agree : with condition : assesment of question is upper 0 (score))"),
-                'update'=>"",
+            'cgd' => array(
+                'view' => $this->gT("Have a question for alternative comment (Agree)"),
+                'create' => $this->gT("Create a question to enter alternative comment (agree : with condition : assesment of question is upper 0 (score))"),
+                'createupdate' => $this->gT("Create a question to enter alternative comment (agree : with condition : assesment of question is upper 0 (score))"),
+                'update' => "",
             ),
-            'cgdh'=>array(
-                'view'=>$this->gT("Shown the comment for reason of agree list"),
-                'create'=>$this->gT("Create an empty question for reason of agree list"),
-                'createupdate'=>$this->gT("Create and update a question for reason of agree list (only if question have comment)"),
-                'update'=>$this->gT("Update the reason of agree list"),
+            'cgdh' => array(
+                'view' => $this->gT("Shown the comment for reason of agree list"),
+                'create' => $this->gT("Create an empty question for reason of agree list"),
+                'createupdate' => $this->gT("Create and update a question for reason of agree list (only if question have comment)"),
+                'update' => $this->gT("Update the reason of agree list"),
             ),
         );
     }
     /** @inheritdoc */
-    public function newQuestionAttributes() {
+    public function newQuestionAttributes()
+    {
         if (!$this->getEvent()) {
             throw new CHttpException(403);
         }
-        $questionAttributes=array(
-            'iterativeQuestion'=> array(
+        $questionAttributes = array(
+            'iterativeQuestion' => array(
                 'types' => "X",
                 'category' => gT('Display'),
                 'sortorder' => 200,
-                'inputtype'=>'switch',
-                'options'=>array(
-                    0=>gT('No'),
-                    1=>gT('Yes')
+                'inputtype' => 'switch',
+                'options' => array(
+                    0 => gT('No'),
+                    1 => gT('Yes')
                 ),
-                'default'=>0,
+                'default' => 0,
                 'caption' => $this->gT("Show help as history"),
                 'help' => $this->gT("If you use iterative questionaire, this question help are shown as history. Automatically set by iterative questionaire."),
             ),
@@ -212,47 +225,60 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     }
 
     /** @inheritdoc */
-    public function beforeQuestionRender() {
+    public function beforeQuestionRender()
+    {
         if (!$this->getEvent()) {
             throw new CHttpException(403);
         }
-        if($this->getEvent()->get('type') != "X") {
+        if ($this->getEvent()->get('type') != "X") {
             return;
         }
         $oEvent = $this->getEvent();
         $isIterativeQuestion = QuestionAttribute::model()->find(
             "qid = :qid and attribute = :attribute",
-            array(":qid"=>$oEvent->get('qid'),":attribute" => 'iterativeQuestion')
+            array(":qid" => $oEvent->get('qid'),":attribute" => 'iterativeQuestion')
         );
-        if(empty($isIterativeQuestion) || $isIterativeQuestion->value == 0) {
+        if (empty($isIterativeQuestion) || $isIterativeQuestion->value == 0) {
             return;
         }
-        $historyId = "ciq-history-".$oEvent->get('qid');
-        $questionText = $oEvent->get('text');
-        $questionHelp = $oEvent->get('help');
-        $questionClass = $oEvent->get('class');
-        $oEvent->set('class',$oEvent->get('class').' aciq-history');
-        $oEvent->set('help',"");
+        $historyId = "ciq-history-" . $oEvent->get('qid');
+        $aIterativeQuestion = array(
+            'surveyId' => $oEvent->get('surveyId'),
+            'qid' => $oEvent->get('qid'),
+            'gid' => $oEvent->get('gid'),
+            'code' => $oEvent->get('code'),
+            'type' => $oEvent->get('type'),
+            'language' => App()->getLanguage(),
+            'historyId' => $historyId,
+            'headerId' => $historyId . "-header",
+            'expanded' => true,
+            'toggleLabel' => $this->gT("History from the previous round"),
+            'questionText' => $oEvent->get('text'),
+            'historyText' => $oEvent->get('help'),
+            'questionClass' => $oEvent->get('class'),
+        );
+        $oEvent->set('class', $oEvent->get('class') . ' aciq-history');
         $this->subscribe('getPluginTwigPath', 'twigQuestionText');
+        /* Load the survey theme : twig renderer use the last Template instance, allow theme to override plugin twig files */
+        Template::getInstance(null, $oEvent->get('surveyId'));
         $newText = Yii::app()->twigRenderer->renderPartial(
             '/subviews/survey/question_subviews/question_text_iterativequestion.twig',
-            array(
-                'historyId' => $historyId,
-                'questionText' => $questionText,
-                'historyText' => $questionHelp,
-                'questionClass' => $questionClass
-            )
+            array('aIterativeQuestion' => $aIterativeQuestion)
         );
-        $oEvent->set('text',$newText);
-        if(!Yii::app()->clientScript->hasPackage('autoCommentIterativeQuestionnaire')) {
-            Yii::setPathOfAlias('autoCommentIterativeQuestionnaire',dirname(__FILE__));
-            Yii::app()->clientScript->addPackage( 'autoCommentIterativeQuestionnaire', array(
+        $oEvent->set('text', $newText);
+        $newHelp = Yii::app()->twigRenderer->renderPartial(
+            '/subviews/survey/question_subviews/question_help_iterativequestion.twig',
+            array('aIterativeQuestion' => $aIterativeQuestion)
+        );
+        $oEvent->set('help', $newHelp);
+        if (!Yii::app()->clientScript->hasPackage('autoCommentIterativeQuestionnaire')) {
+            Yii::setPathOfAlias('autoCommentIterativeQuestionnaire', dirname(__FILE__));
+            Yii::app()->clientScript->addPackage('autoCommentIterativeQuestionnaire', array(
                 'basePath'    => 'autoCommentIterativeQuestionnaire.assets',
                 'css'         => array('autoCommentIterativeQuestionnaire.css'),
-                //~ 'js'          => array('questionExtraSurvey.js'),
             ));
-            Yii::app()->getClientScript()->registerPackage('autoCommentIterativeQuestionnaire');
         }
+        Yii::app()->getClientScript()->registerPackage('autoCommentIterativeQuestionnaire');
     }
 
     /** append directory to twig */
@@ -272,13 +298,13 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         }
         $event = $this->getEvent();
         $surveyId = $event->get('surveyId');
-        if(!Permission::model()->hasSurveyPermission($surveyId, 'surveycontent', 'update')) {
+        if (!Permission::model()->hasSurveyPermission($surveyId, 'surveycontent', 'update')) {
             return;
         }
         $menuItems = array();
         // Did we have an old survey ?
         $aTables = App()->getApi()->getOldResponseTables($surveyId);
-        if(count($aTables)>0) {
+        if (count($aTables) > 0) {
             $aMenuItem = array(
                 'label' => $this->gT('Iteration'),
                 'iconClass' => 'fa fa-refresh',
@@ -293,13 +319,9 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                     )
                 ),
             );
-            if (class_exists("\LimeSurvey\Menu\MenuItem")) {
-                $menuItems[] = new \LimeSurvey\Menu\MenuItem($aMenuItem);
-            } else {
-                $menuItems[] = new \ls\menu\MenuItem($aMenuItem);
-            }
+            $menuItems[] = new \LimeSurvey\Menu\MenuItem($aMenuItem);
         }
-        if(empty($aTables)) {
+        if (empty($aTables)) {
             $aMenuItem = array(
                 'label' => $this->gT('Check survey for iteration'),
                 'iconClass' => 'fa fa-refresh',
@@ -314,11 +336,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                     )
                 ),
             );
-            if (class_exists("\LimeSurvey\Menu\MenuItem")) {
-                $menuItems[] = new \LimeSurvey\Menu\MenuItem($aMenuItem);
-            } else {
-                $menuItems[] = new \ls\menu\MenuItem($aMenuItem);
-            }
+            $menuItems[] = new \LimeSurvey\Menu\MenuItem($aMenuItem);
         }
         $event->append('menuItems', $menuItems);
     }
@@ -330,97 +348,97 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             throw new CHttpException(403);
         }
         $oEvent = $this->event;
-        $iSurveyId=$oEvent->get('survey');
-        $oSurvey=Survey::model()->findByPk($iSurveyId);
-        if(
-          $oSurvey && $oSurvey->assessments=='Y'
-          && Permission::model()->hasSurveyPermission($iSurveyId, 'surveycontent', 'update')
-        )
-        {
-            $aSettings=array();
+        if (!$this->checkCompatibilityAdmin()) {
+            $oEvent->set("surveysettings.{$this->id}", array(
+                'name' => get_class($this),
+                'settings' => $this->getUnusableSettings(),
+            ));
+            return;
+        }
+        $iSurveyId = $oEvent->get('survey');
+        $oSurvey = Survey::model()->findByPk($iSurveyId);
+        if (
+            $oSurvey && $oSurvey->assessments == 'Y'
+            && Permission::model()->hasSurveyPermission($iSurveyId, 'surveycontent', 'update')
+        ) {
+            $aSettings = array();
 
             // Setting for language
-            $oSurvey=Survey::model()->findByPk($iSurveyId);
-            $aLangs=$oSurvey->getAllLanguages();
+            $oSurvey = Survey::model()->findByPk($iSurveyId);
+            $aLangs = $oSurvey->getAllLanguages();
             //$sScoreDefault=$this->get('validatescore', 'Survey', $oEvent->get('survey'),$this->get('validatescore',null,null,$this->settings['validatescore']['default']));
-            foreach($aLangs as $sLang)
-            {
-                $aSettings["historytext_{$sLang}"]=array(
-                    'type'=>'string',
-                    'label'=>sprintf($this->gT("Sentence added before old proposal history (%s)"),$sLang),
+            foreach ($aLangs as $sLang) {
+                $aSettings["historytext_{$sLang}"] = array(
+                    'type' => 'string',
+                    'label' => sprintf($this->gT("Sentence added before old proposal history (%s)"), $sLang),
                     'htmlOptions' => array(
-                        'placeholder' => $this->gT('Previous proposal and results','html',$sLang)
+                        'placeholder' => $this->gT('Previous proposal and results', 'html', $sLang)
                     ),
-                    'current' => $this->get("historytext_{$sLang}", 'Survey', $oEvent->get('survey'),""),
+                    'current' => $this->get("historytext_{$sLang}", 'Survey', $oEvent->get('survey'), ""),
                 );
             }
-            foreach($aLangs as $sLang)
-            {
-                $aSettings["commenttext_{$sLang}"]=array(
-                    'type'=>'string',
-                    'label'=>sprintf($this->gT("Sentence for the comments question show if user choose a answer with value less than 0 (%s)"),$sLang),
+            foreach ($aLangs as $sLang) {
+                $aSettings["commenttext_{$sLang}"] = array(
+                    'type' => 'string',
+                    'label' => sprintf($this->gT("Sentence for the comments question show if user choose a answer with value less than 0 (%s)"), $sLang),
                     'htmlOptions' => array(
-                        'placeholder' => $this->gT('Please explain why.','html',$sLang)
+                        'placeholder' => $this->gT('Please explain why.', 'html', $sLang)
                     ),
-                    'current' => $this->get("commenttext_{$sLang}", 'Survey', ""),
+                    'current' => $this->get("commenttext_{$sLang}", 'Survey', $oEvent->get('survey'), ""),
                 );
             }
 
-            foreach($aLangs as $sLang)
-            {
-                $aSettings["commenthist_{$sLang}"]=array(
-                    'type'=>'string',
-                    'label'=>"Sentence added before comment list ({$sLang})",
+            foreach ($aLangs as $sLang) {
+                $aSettings["commenthist_{$sLang}"] = array(
+                    'type' => 'string',
+                    'label' => "Sentence added before comment list ({$sLang})",
                     'htmlOptions' => array(
-                        'placeholder' => $this->gT('Previous comment(s).','html',$sLang)
+                        'placeholder' => $this->gT('Previous comment(s).', 'html', $sLang)
                     ),
-                    'current' => $this->get("commenthist_{$sLang}", 'Survey', $oEvent->get('survey'),""),
+                    'current' => $this->get("commenthist_{$sLang}", 'Survey', $oEvent->get('survey'), ""),
                 );
             }
 
             // Default history
-            $aSettings["updatequestion"]=array(
-                'type'=>'select',
-                'label'=>"Update and create history question by default.",
-                'class'=>' delphiinput',
+            $aSettings["updatequestion"] = array(
+                'type' => 'select',
+                'label' => "Update and create history question by default.",
+                'class' => ' delphiinput',
                 'options' => array(
-                  'Y'=>gt("Yes"),
-                  'N'=>gt("No"),
+                  'Y' => gt("Yes"),
+                  'N' => gt("No"),
                   ),
-                'current' => $this->get("updatequestion", 'Survey', $oEvent->get('survey'),"Y"),
+                'current' => $this->get("updatequestion", 'Survey', $oEvent->get('survey'), "Y"),
             );
             // Did we have an old survey ?
             $aTables = App()->getApi()->getOldResponseTables($iSurveyId);
-            if(count($aTables)>0) {
-                $aSettings['launch']=array(
-                    'type'=>'link',
-                    'link'=>Yii::app()->createUrl('admin/pluginhelper',array('plugin' => get_class($this),'sa'=>'sidebody','method' => 'actionSelect','surveyId' => $iSurveyId)),
-                    'label'=>'Update the survey according to an old answer table',
-                    'help'=>'Attention, you lost actual settings',
-                    'class'=>array('btn-link','delphi-link'),
+            if (count($aTables) > 0) {
+                $aSettings['launch'] = array(
+                    'type' => 'link',
+                    'link' => Yii::app()->createUrl('admin/pluginhelper', array('plugin' => get_class($this),'sa' => 'sidebody','method' => 'actionSelect','surveyId' => $iSurveyId)),
+                    'label' => 'Update the survey according to an old answer table',
+                    'help' => 'Attention, you lost actual settings',
+                    'class' => array('btn-link','delphi-link'),
                 );
             } else {
-                $aSettings['check']=array(
-                    'type'=>'link',
-                    'link'=>Yii::app()->createUrl('admin/pluginhelper',array('plugin' => get_class($this),'sa'=>'sidebody','method' => 'actionCheck','surveyId' => $iSurveyId,'function' => 'check')),
-                    'label'=>'Update the survey to add needed question',
-                    'help'=>'Attention, you lost actual settings',
-                    'class'=>array('btn-link','delphi-link'),
+                $aSettings['check'] = array(
+                    'type' => 'link',
+                    'link' => Yii::app()->createUrl('admin/pluginhelper', array('plugin' => get_class($this),'sa' => 'sidebody','method' => 'actionCheck','surveyId' => $iSurveyId,'function' => 'check')),
+                    'label' => 'Update the survey to add needed question',
+                    'help' => 'Attention, you lost actual settings',
+                    'class' => array('btn-link','delphi-link'),
                 );
             }
 
             // Add the string for each language
-            $oEvent->set("surveysettings.{$this->id}", array('name' => get_class($this),'settings'=>$aSettings));
-        }
-        elseif( $oSurvey && $oSurvey->assessments!='Y' )
-        {
-            $aSettings['info']=array(
-                'type'=>'info',
-                'content'=>"<div class='alert'><strong>".gT("Assessments mode not activated")."</strong> <br />".sprintf(gT("Assessment mode for this survey is not activated. You can activate it in the %s survey settings %s (tab 'Notification & data management')."),'<a href="'.Yii::app()->createUrl('admin/assessments/',array('sa'=>'index','surveyid'=>$iSurveyId)).'">','</a>')."</div>",
+            $oEvent->set("surveysettings.{$this->id}", array('name' => get_class($this),'settings' => $aSettings));
+        } elseif ($oSurvey && $oSurvey->assessments != 'Y') {
+            $aSettings['info'] = array(
+                'type' => 'info',
+                'content' => "<div class='alert alert-warning'><strong>" . gT("Assessments mode not activated") . "</strong> <br />" . sprintf(gT("Assessment mode for this survey is not activated. You can activate it in the %s survey settings %s (tab 'Notification & data management')."), '<a href="' . Yii::app()->createUrl('assessment/index', array('surveyid' => $iSurveyId)) . '">', '</a>') . "</div>",
             );
-            $oEvent->set("surveysettings.{$this->id}", array('name' => get_class($this),'settings'=>$aSettings));
+            $oEvent->set("surveysettings.{$this->id}", array('name' => get_class($this),'settings' => $aSettings));
         }
-        $assetUrl = Yii::app()->assetManager->publish(dirname(__FILE__) . '/assets');
     }
     public function newSurveySettings()
     {
@@ -429,8 +447,8 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         }
         $event = $this->event;
         foreach ($event->get('settings') as $name => $value) {
-            $default=$event->get($name,null,null,isset($this->settings[$name]['default']) ? $this->settings[$name]['default'] : NULL);
-            $this->set($name, $value, 'Survey', $event->get('survey'),$default);
+            $default = $event->get($name, null, null, isset($this->settings[$name]['default']) ? $this->settings[$name]['default'] : null);
+            $this->set($name, $value, 'Survey', $event->get('survey'), $default);
         }
     }
 
@@ -451,75 +469,82 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     public function actionCheck()
     {
         $this->iSurveyId = $this->api->getRequest()->getParam('surveyId');
-        $this->checkAccess();
         if (!$this->checkCompatibilityAdmin()) {
-            $aData = array(
-                'title' => $this->gT("Unable to manage"),
-                'compatibilitydetail' => $this->gT("This plugin can be used for public part but you can not manage settings."),
-            );
-            return $this->_renderPartial(
-                $aData,
-                array("compatibility")
-            );
+            return $this->renderUnusable();
         }
+        $this->checkAccess();
         $this->setBaseLanguage();
         $oRequest = $this->api->getRequest();
-        if($oRequest->getPost('cancel')) {
+        if ($oRequest->getPost('cancel')) {
             App()->controller->redirect(
                 array(
-                    'admin/survey',
-                    'sa' => 'view',
+                    'surveyAdministration/view',
                     'surveyid' => $this->iSurveyId
                 )
             );
         }
         if ($oRequest->getIsPostRequest() && $oRequest->getPost('confirm')) {
             $aQuestionsValidations = $oRequest->getPost('q', array());
-            foreach($aQuestionsValidations as $iQid => $aQuestionValidations) {
-                foreach($aQuestionValidations as $sType=>$aQuestionActions) {
-                    foreach($aQuestionActions as $sAction=>$sDo) {
-                        if($sDo) {
-                            $this->doQuestion($iQid, $sType, $sAction);
+            $bUpdated = false;
+            $bNoAction = true;
+            foreach ($aQuestionsValidations as $iQid => $aQuestionValidations) {
+                foreach ($aQuestionValidations as $sType => $aQuestionActions) {
+                    foreach ($aQuestionActions as $sAction => $sDo) {
+                        if (!$sDo) {
+                            continue;
+                        }
+                        $bNoAction = false;
+                        /* doQuestion return false on error */
+                        if ($this->doQuestion($iQid, $sType, $sAction) !== false) {
+                            $bUpdated = true;
                         }
                     }
                 }
             }
-            Yii::app()->setFlashMessage($this->gT("Survey updated"));
+            if ($bNoAction) {
+                $this->addResult($this->gT("No modification requested."), 'warning');
+            }
+            /* At least one update done, errors are shown in result list */
+            if ($bUpdated) {
+                Yii::app()->setFlashMessage($this->gT("Survey updated"));
+            }
         }
         $oQuestions = $this->getDelphiQuestion();
         $aQuestionsSettings = array();
         $aQuestionsInfo = array();
         $aSettings = array();
-        foreach($oQuestions as $oQuestion) {
+        foreach ($oQuestions as $oQuestion) {
             $aQuestionSetting = array();
-            $sFieldName=$oQuestion->sid."X".$oQuestion->gid."X".$oQuestion->qid;
-            $aQuestionsInfo[$oQuestion->qid]=array();
+            $aQuestionsInfo[$oQuestion->qid] = array();
             // Test if question is hidden (already validated)
-            $oAttributeHidden=QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'",array(":qid"=>$oQuestion->qid));
-            $sQuestionTextTitle=FlattenText($oQuestion->question);
-            $sQuestionText=ellipsize($sQuestionTextTitle,80);
-            if($oQuestion->title!==preg_replace("/[^_a-zA-Z0-9]/", "", $oQuestion->title)) {
-                $aQuestionSetting["q_{$oQuestion->qid}"]['type']='info';
-                $aQuestionSetting["q_{$oQuestion->qid}"]['content']=CHtml::tag('div',array('class'=>'questiontitle','title'=>$sQuestionTextTitle),"<strong>Invalid title : {$oQuestion->title}</strong> : LimeSurvey 2.05 title allow only alphanumeric (no space, no dot ..)");
-            } elseif($oAttributeHidden && $oAttributeHidden->value) {
-                $aQuestionSetting["q_{$oQuestion->qid}"]['type']='info';
-                $aQuestionSetting["q_{$oQuestion->qid}"]['content']=CHtml::tag('div',array('class'=>'questiontitle','title'=>$sQuestionTextTitle),"<strong>Validated question {$oQuestion->title}</strong> : {$sQuestionText}");
+            $oAttributeHidden = QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'", array(":qid" => $oQuestion->qid));
+            $sQuestionTextTitle = FlattenText($oQuestion->question);
+            $sQuestionText = ellipsize($sQuestionTextTitle, 80);
+            if ($oQuestion->title !== preg_replace("/[^_a-zA-Z0-9]/", "", $oQuestion->title)) {
+                $aQuestionSetting["q_{$oQuestion->qid}"]['type'] = 'info';
+                $aQuestionSetting["q_{$oQuestion->qid}"]['content'] = CHtml::tag('div', array('class' => 'questiontitle','title' => $sQuestionTextTitle), "<strong>Invalid title : {$oQuestion->title}</strong> : LimeSurvey 2.05 title allow only alphanumeric (no space, no dot ..)");
+            } elseif ($oAttributeHidden && $oAttributeHidden->value) {
+                $aQuestionSetting["q_{$oQuestion->qid}"]['type'] = 'info';
+                $aQuestionSetting["q_{$oQuestion->qid}"]['content'] = CHtml::tag('div', array('class' => 'questiontitle','title' => $sQuestionTextTitle), "<strong>Validated question</strong>");
             } else {
-                foreach($this->aDelphiCodes as $sDelphiCode=>$aSettings) {
-                    $aQuestionSetting=array_merge($aQuestionSetting,$this->getCheckQuestionSettings($oQuestion->qid,$oQuestion->title,$sDelphiCode));
+                foreach ($this->aDelphiCodes as $sDelphiCode => $aSettings) {
+                    if (isset($aSettings['delphi']) && !$aSettings['delphi']) {
+                        continue;
+                    }
+                    $aQuestionSetting = array_merge($aQuestionSetting, $this->getCheckQuestionSettings($oQuestion->qid, $oQuestion->title, $sDelphiCode));
                 }
             }
-            $aQuestionsSettings["<strong>{$oQuestion->title}</strong> : {$sQuestionText}"] = $aQuestionSetting;
+            $aQuestionsSettings["<strong class='badge bg-info'>{$oQuestion->title}</strong> : {$sQuestionText}"] = $aQuestionSetting;
         }
-        $aData['aSettings']=$aQuestionsSettings;
-        $aData['title']=$this->gT("Check survey");
-        $aData['aResult']=$this->aResult;
+        $aData['aSettings'] = $aQuestionsSettings;
+        $aData['title'] = $this->gT("Check survey");
+        $aData['aResult'] = $this->aResult;
         $aData['buttons'] = array(
             'confirm' => $this->gT("Confirm"),
             'cancel' => $this->gT("Cancel"),
         );
-        $aData['updateUrl']=Yii::app()->createUrl('admin/pluginhelper', array('sa'=>'sidebody','plugin' => get_class($this), 'method' => 'actionCheck','surveyId'=>$this->iSurveyId));
-        return $this->_renderPartial($aData,array("validate"));
+        $aData['updateUrl'] = Yii::app()->createUrl('admin/pluginhelper', array('sa' => 'sidebody','plugin' => get_class($this), 'method' => 'actionCheck','surveyId' => $this->iSurveyId));
+        return $this->renderViews($aData, array("validate"));
     }
     /**
     * Show the form
@@ -528,41 +553,33 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     public function actionSelect()
     {
         $this->iSurveyId = $this->api->getRequest()->getParam('surveyId');
-        $this->checkAccess();
         if (!$this->checkCompatibilityAdmin()) {
-            $aData = array(
-                'title' => $this->gT("Unable to manage"),
-                'compatibilitydetail' => $this->gT("This plugin can be used for public part but you can not manage settings."),
-            );
-            return $this->_renderPartial(
-                $aData,
-                array("compatibility")
-            );
+            return $this->renderUnusable();
         }
+        $this->checkAccess();
         //$baseSchema = SurveyDynamic::model($this->iSurveyId)->getTableSchema();
         $aTables = App()->getApi()->getOldResponseTables($this->iSurveyId);
-        if(count($aTables)) {
-            rsort ($aTables);
+        if (count($aTables)) {
+            rsort($aTables);
         }
-        $list=array();
-        foreach ($aTables as $table)
-        {
-            $criteria= New CDbCriteria;
-            $criteria->condition="submitdate IS NOT NULL";
+        $list = array();
+        foreach ($aTables as $table) {
+            $criteria = new CDbCriteria();
+            $criteria->condition = "submitdate IS NOT NULL";
             $count = PluginDynamic::model($table)->count($criteria);
             $timestamp = date_format(new DateTime(substr($table, -14)), 'Y-m-d H:i:s');
-            if($count>0)
+            if ($count > 0) {
                 $list[$table]  = "$timestamp ($count responses)";
+            }
         }
-        if(!empty($list))
-        {
+        if (!empty($list)) {
             $aData['settings']['oldsurveytable'] = array(
                 'label' => gT('Source table'),
                 'type' => 'select',
                 'options' => $list,
                 'htmlOptions' => array(
-                    'empty'=>gT("Please choose …"),
-                    'required'=>true,
+                    'empty' => gT("Please choose …"),
+                    'required' => true,
                 ),
             );
             $aData['settings']['withuncompleted'] = array(
@@ -570,22 +587,22 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 'type' => 'checkbox',
             );
             $aData['buttons'] = array(
-                'validate'=> $this->gT('Validate question before import'),
+                'validate' => $this->gT('Validate question before import'),
                 'cancel' => gT('Cancel'),
             );
-        }else{
+        } else {
             $aData['settings']['oldsurveytable'] = array(
                 'type' => 'info',
-                'content' => CHtml::tag('div',array('class'=>'alert'),'You have old survey table, but no answer inside'),
+                'content' => CHtml::tag('div', array('class' => 'alert alert-warning'), 'You have old survey table, but no answer inside'),
             );
             $aData['buttons'] = array(
-                'validate'=> null,
+                'validate' => null,
                 'cancel' => $this->gT('Cancel'),
             );
         }
         $aData['title'] = $this->gT("Survey selection");
-        $aData['updateUrl']=Yii::app()->createUrl('admin/pluginhelper', array('sa'=>'sidebody','plugin' => get_class($this), 'method' => 'actionValidate','surveyId'=>$this->iSurveyId));
-        return $this->_renderPartial($aData,array("select"));
+        $aData['updateUrl'] = Yii::app()->createUrl('admin/pluginhelper', array('sa' => 'sidebody','plugin' => get_class($this), 'method' => 'actionValidate','surveyId' => $this->iSurveyId));
+        return $this->renderViews($aData, array("select"));
     }
     /**
     * Validate survey before updating
@@ -594,62 +611,56 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     public function actionValidate()
     {
         $this->iSurveyId = $this->api->getRequest()->getParam('surveyId');
-        $this->checkAccess();
         if (!$this->checkCompatibilityAdmin()) {
-            $aData = array(
-                'title' => $this->gT("Unable to manage"),
-                'compatibilitydetail' => $this->gT("This plugin can be used for public part but you can not manage settings."),
-            );
-            return $this->_renderPartial(
-                $aData,
-                array("compatibility")
-            );
+            return $this->renderUnusable();
         }
+        $this->checkAccess();
         $this->setBaseLanguage();
-        if(Yii::app()->request->getPost('oldsurveytable')) {
-            $this->bUpdateHistory=($this->get("updatequestion", 'Survey', $this->iSurveyId,"Y")=="Y");
-            $sTableName=$this->sTableName=Yii::app()->request->getPost('oldsurveytable');
+        if (Yii::app()->request->getPost('oldsurveytable')) {
+            $this->bUpdateHistory = ($this->get("updatequestion", 'Survey', $this->iSurveyId, "Y") == "Y");
+            $sTableName = $this->sTableName = Yii::app()->request->getPost('oldsurveytable');
             $aTables = App()->getApi()->getOldResponseTables($this->iSurveyId);
-            if(!in_array($sTableName,$aTables)){
-                Yii::app()->setFlashMessage($this->gT("Bad table name."),'error');
+            if (!in_array($sTableName, $aTables)) {
+                Yii::app()->setFlashMessage($this->gT("Bad table name."), 'error');
                 App()->controller->redirect(
-                    Yii::app()->createUrl('admin/pluginhelper',
-                        array('plugin' => get_class($this),'sa'=>'sidebody','surveyId'=>$this->iSurveyId, 'methode' => 'actionSelect')
+                    Yii::app()->createUrl(
+                        'admin/pluginhelper',
+                        array('plugin' => get_class($this),'sa' => 'sidebody','surveyId' => $this->iSurveyId, 'method' => 'actionSelect')
                     )
                 );
             }
-            if(Yii::app()->request->getPost('confirm')) {
+            if (Yii::app()->request->getPost('confirm')) {
                 $this->actionUpdate();
             }
             $oldTable = PluginDynamic::model($sTableName);
             $this->oldSchema = $oldSchema = $oldTable->getTableSchema();
 
             // Ok get the information ...
-            $oQuestions=$this->getAllQuestion();
-            $aQuestions=array();
-            $aQuestionsSettings=array();
-            $aQuestionsInfo=array();
+            $oQuestions = $this->getAllQuestion();
+            $aQuestions = array();
+            $aQuestionsSettings = array();
+            $aQuestionsInfo = array();
 
-            foreach($oQuestions as $oQuestion){
+            foreach ($oQuestions as $oQuestion) {
                 $legend = $aQuestionsSetting = null;
-                if(in_array($oQuestion->type,self::$aValidQuestion)) {
-                    $aQuestionsSetting=$this->getValidateQuestionSettings($oQuestion);
-                    $legend = "<span class='label label-info'>{$oQuestion->title}</span> : ".ellipsize(flattenText($oQuestion->question),50);
-                } elseif(in_array($oQuestion->type,self::$aTextQuestion)) {
-                    $aQuestionsSetting=$this->getCommentQuestionSettings($oQuestion);
-                    $legend = "<span class='label label-info'>{$oQuestion->title}</span> : ".ellipsize(flattenText($oQuestion->question),50);
+                if (in_array($oQuestion->type, self::$aValidQuestion)) {
+                    $aQuestionsSetting = $this->getValidateQuestionSettings($oQuestion);
+                    $legend = "<strong class='badge bg-info'>{$oQuestion->title}</strong> : " . ellipsize(flattenText($oQuestion->question), 50);
+                } elseif (in_array($oQuestion->type, self::$aTextQuestion)) {
+                    $aQuestionsSetting = $this->getCommentQuestionSettings($oQuestion);
+                    $legend = "<strong class='badge bg-info'>{$oQuestion->title}</strong> : " . ellipsize(flattenText($oQuestion->question), 50);
                 }
-                if($legend){
+                if ($legend) {
                     $aQuestionsSettings[$legend] = $aQuestionsSetting;
                 }
             }
-            $aSurveySettings[$this->gT("Previous responses")]['oldsurveytable']=array(
+            $aSurveySettings[$this->gT("Previous responses")]['oldsurveytable'] = array(
                 'label' => gT('Source table'),
                 'type' => 'select',
-                'options' => array($sTableName=>$sTableName),
+                'options' => array($sTableName => $sTableName),
                 'current' => $sTableName,
-                'htmlOptions'=>array(
-                    'readonly'=>true,
+                'htmlOptions' => array(
+                    'readonly' => true,
                 ),
             );
             $aSurveySettings[$this->gT("Previous responses")]['withuncompleted'] = array(
@@ -657,16 +668,17 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 'type' => 'checkbox',
                 'current' => App()->request->getPost('withuncompleted'),
             );
-            $aData['aSettings']=array_merge($aQuestionsSettings,$aSurveySettings);
+            $aData['aSettings'] = array_merge($aQuestionsSettings, $aSurveySettings);
+            $aData['title'] = $this->gT("Questions validation");
             $aData['buttons'] = array(
                 'confirm' => $this->gT("Confirm update of survey"),
                 'cancel' => $this->gT("Cancel"),
             );
-            $aData['updateUrl']=Yii::app()->createUrl('admin/pluginhelper', array('sa'=>'sidebody','plugin' => get_class($this), 'method' => 'actionValidate','surveyId'=>$this->iSurveyId));
+            $aData['updateUrl'] = Yii::app()->createUrl('admin/pluginhelper', array('sa' => 'sidebody','plugin' => get_class($this), 'method' => 'actionValidate','surveyId' => $this->iSurveyId));
             LimeExpressionManager::SetDirtyFlag();
-            return $this->_renderPartial($aData,array("validate"));
+            return $this->renderViews($aData, array("validate"));
         } else {
-            App()->controller->redirect(array('/admin/survey/sa/view','surveyid'=>$this->iSurveyId));
+            App()->controller->redirect(array('surveyAdministration/view', 'surveyid' => $this->iSurveyId));
         }
     }
     /**
@@ -676,109 +688,100 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     public function actionUpdate()
     {
         $this->iSurveyId = $this->api->getRequest()->getParam('surveyId');
+        if (!$this->checkCompatibilityAdmin()) {
+            return $this->renderUnusable();
+        }
         $this->checkAccess();
         $this->setBaseLanguage();
         $oRequest = $this->api->getRequest();
-        if($oRequest->getPost('cancel')) {
-            App()->controller->redirect(array('admin/survey','sa'=>'view','surveyid'=>$this->iSurveyId));
+        if ($oRequest->getPost('cancel')) {
+            App()->controller->redirect(array('surveyAdministration/view', 'surveyid' => $this->iSurveyId));
         }
         $oldSchema = null;
-        if($oRequest->getIsPostRequest() && $oRequest->getPost('confirm'))
-        {
-            if(!$this->oldSchema) {
-                $sTableName=$this->sTableName=Yii::app()->request->getPost('oldsurveytable');
+        if ($oRequest->getIsPostRequest() && $oRequest->getPost('confirm')) {
+            if (!$this->oldSchema) {
+                $sTableName = $this->sTableName = Yii::app()->request->getPost('oldsurveytable');
                     $aTables = App()->getApi()->getOldResponseTables($this->iSurveyId);
-                    if(!in_array($sTableName,$aTables)){
-                        Yii::app()->setFlashMessage("Bad table name.",'error');
-                        App()->controller->redirect(
-                            Yii::app()->createUrl('admin/pluginhelper',
-                                array('plugin' => get_class($this),'sa'=>'sidebody','surveyId'=>$this->iSurveyId, 'methode' => 'actionSelect')
-                            )
-                        );
-                    }
+                if (!in_array($sTableName, $aTables)) {
+                    Yii::app()->setFlashMessage("Bad table name.", 'error');
+                    App()->controller->redirect(
+                        Yii::app()->createUrl(
+                            'admin/pluginhelper',
+                            array('plugin' => get_class($this),'sa' => 'sidebody','surveyId' => $this->iSurveyId, 'method' => 'actionSelect')
+                        )
+                    );
+                }
                     $oldTable = PluginDynamic::model($sTableName);
                     $this->oldSchema = $oldSchema = $oldTable->getTableSchema();
-            }else {
-                $oldSchema=$this->oldSchema;
+            } else {
+                $oldSchema = $this->oldSchema;
             }
-            $aQuestionsValidations=$oRequest->getPost('validate',array());
-            foreach($aQuestionsValidations as $iQid=>$sValue)
-            {
-                $bHidden=QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'",array(":qid"=>$iQid));
-                $oQuestion=Question::model()->find("sid=:sid AND qid=:qid and parent_qid = 0",array(":sid"=>$this->iSurveyId,":qid"=>"{$iQid}"));
-                if($oQuestion && !$bHidden && $sValue=='hide')
-                {
-                    if($this->setQuestionHidden($oQuestion->qid)) {
-                        $this->aResult['success'][]="{$oQuestion->title} was hide to respondant";
+            $aQuestionsValidations = $oRequest->getPost('validate', array());
+            foreach ($aQuestionsValidations as $iQid => $sValue) {
+                $oAttributeHidden = QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'", array(":qid" => $iQid));
+                $bHidden = $oAttributeHidden && $oAttributeHidden->value;
+                $oQuestion = Question::model()->find("sid=:sid AND qid=:qid and parent_qid = 0", array(":sid" => $this->iSurveyId,":qid" => "{$iQid}"));
+                if ($oQuestion && !$bHidden && $sValue == 'hide') {
+                    if ($this->setQuestionHidden($oQuestion->qid)) {
+                        $this->aResult['success'][] = "{$oQuestion->title} was hide to respondant";
                     } else {
-                        $this->aResult['warning'][]="{$oQuestion->title} unable to hide to respondant";
+                        $this->aResult['warning'][] = "{$oQuestion->title} unable to hide to respondant";
                     }
                     // Hide comment question
-                    if($oQuestion && in_array($oQuestion->type,$this->aDelphiCodes))
-                    {
-                        foreach($this->aDelphiCodes as $sDelphiKey=>$aDelphiCode)
-                        {
-                            if(isset($aDelphiCode['hidevalidate']) && $aDelphiCode['hidevalidate'])
-                            {
+                    if ($oQuestion && in_array($oQuestion->type, $this->aDelphiCodes)) {
+                        foreach ($this->aDelphiCodes as $sDelphiKey => $aDelphiCode) {
+                            if (isset($aDelphiCode['hidevalidate']) && $aDelphiCode['hidevalidate']) {
                                 $oCommentQuestion = Question::model()->find(
                                     "sid=:sid AND title=:title and parent_qid = 0",
-                                    array(":sid"=>$this->iSurveyId,":title"=>"{$oQuestion->title}{$sDelphiKey}")
+                                    array(":sid" => $this->iSurveyId,":title" => "{$oQuestion->title}{$sDelphiKey}")
                                 );
-                                if($oCommentQuestion)
+                                if ($oCommentQuestion) {
                                     $this->setQuestionHidden($oCommentQuestion->qid);
+                                }
                             }
                         }
                     }
-
-                }
-                elseif($oQuestion && $bHidden && $sValue=='show')
-                {
-                    if($this->setQuestionShown($iQid)) {
-                        $this->aResult['success'][]="{$oQuestion->title} was shown to respondant";
+                } elseif ($oQuestion && $bHidden && $sValue == 'show') {
+                    if ($this->setQuestionShown($iQid)) {
+                        $this->aResult['success'][] = "{$oQuestion->title} was shown to respondant";
                     }
                 }
             }
-            if($oldSchema) {
-                $aQuestionsValidations=$oRequest->getPost('q',array());
-                foreach($aQuestionsValidations as $iQid=>$aQuestionValidations)
-                {
-                    foreach($aQuestionValidations as $sType=>$aQuestionActions)
-                    {
-                        foreach($aQuestionActions as $sAction=>$sDo)
-                        {
-                            if($sAction=='select') {
-                                $this->doQuestion($iQid,$sType,$sAction,$oldSchema,$sDo);
-                            } elseif($sDo) {
-                                $this->doQuestion($iQid,$sType,$sAction,$oldSchema);
+            if ($oldSchema) {
+                $aQuestionsValidations = $oRequest->getPost('q', array());
+                foreach ($aQuestionsValidations as $iQid => $aQuestionValidations) {
+                    foreach ($aQuestionValidations as $sType => $aQuestionActions) {
+                        foreach ($aQuestionActions as $sAction => $sDo) {
+                            if ($sAction == 'select') {
+                                $this->doQuestion($iQid, $sType, $sAction, $oldSchema, $sDo);
+                            } elseif ($sDo) {
+                                $this->doQuestion($iQid, $sType, $sAction, $oldSchema);
                             }
                         }
                     }
                 }
             }
-            $aQuestionsValidations=$oRequest->getPost('commhist',array());
-            foreach($aQuestionsValidations as $iQid=>$aQuestionAction)
-            {
-                $this->doCommentQuestion($iQid,$aQuestionAction);
+            $aQuestionsValidations = $oRequest->getPost('commhist', array());
+            foreach ($aQuestionsValidations as $iQid => $aQuestionAction) {
+                $this->doCommentQuestion($iQid, $aQuestionAction);
             }
         }
         LimeExpressionManager::SetDirtyFlag();
-        //~ $aData=array();
-        //~ $this->displayContent($aData,array("result"));
     }
 
     /**
      * @deprecated
      */
-    private function _renderPartial($aData=false,$views=false)
+    private function renderViews($aData = false, $views = false)
     {
-        if(!$aData){
-            $aData=array();
+        if (!$aData) {
+            $aData = array();
         }
         $aData['lang'] = array(
             "This survey is activated. You can not create question." => $this->gT("This survey is activated. You can not create question."),
             "No Delphi questions found. Are you sure to activate %s and set some value different of 0 for some question." => sprintf(
                 $this->gT("No Delphi questions found. Are you sure to activate %s and set some value different of 0 for some question."),
-                    "<a href='//manual.limesurvey.org/Assessments' rel='external' title='LimeSurvey manual'>".$this->gT("assessment")."</a>"
+                "<a href='//manual.limesurvey.org/Assessments' rel='external' title='LimeSurvey manual'>" . $this->gT("assessment") . "</a>"
             ),
             "Success on :" => $this->gT("Success on :"),
             "Information :" => $this->gT("Information :"),
@@ -787,40 +790,35 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             "Success" => $this->gT("Success"),
             "Warning" => $this->gT("Warning"),
             "Error" => $this->gT("Error"),
+            "Actions done successfully." => $this->gT("Actions done successfully."),
+            "Actions done, but with some warnings." => $this->gT("Actions done, but with some warnings."),
+            "Actions that could not be done." => $this->gT("Actions that could not be done."),
         );
-        $aData['surveyid']=$aData['iSurveyID']=$aData['iSurveyId'] = $this->iSurveyId;
-        $aData['bSurveyActivated']=$this->bSurveyActivated;
-        $aData['title'] = !empty($aData['title'] ) ? $aData['title']  : $this->gT("Iterative questionnaire");
-        $aData['aResult']=$this->aResult;
+        $aData['surveyid'] = $aData['iSurveyID'] = $aData['iSurveyId'] = $this->iSurveyId;
+        $aData['bSurveyActivated'] = $this->bSurveyActivated;
+        /* Page title (h1) : plugin name, then page name */
+        $sPluginTitle = $this->gT("Iterative questionnaire");
+        $aData['title'] = !empty($aData['title']) ? sprintf($this->gT("%s: %s"), $sPluginTitle, $aData['title']) : $sPluginTitle;
+        $aData['aResult'] = $this->aResult;
 
         $content = "";
-        foreach($views as $view){
-            $content .= $this->renderPartial($view,$aData, true);
+        foreach ($views as $view) {
+            $content .= $this->renderPartial($view, $aData, true);
         }
-        
+
         return $content;
         //~ Yii::app()->end();
     }
 
     /**
-     * return the column name of a simple question if it exist in schema
-     * @param CDbTableSchema
-     * @param integer
-     * @return string|null
+     * return the column metadata of a simple question if it exist in schema
+     * @param CDbTableSchema $oldSchema
+     * @param integer $iQid
+     * @return CDbColumnSchema|null
      */
-    private function getOldField(CDbTableSchema $oldSchema,$iQid)
+    private function getOldField(CDbTableSchema $oldSchema, $iQid)
     {
-        foreach ($oldSchema->columns as $name => $column)
-        {
-            $pattern = '/([\d]+)X([\d]+)X([\d]+.*)/';
-            $matches = array();
-            if (preg_match($pattern, $name, $matches)) {
-                if ($matches[3] == $iQid) {
-                    return $column;
-                }
-            }
-        }
-        return null;
+        return $oldSchema->getColumn("Q" . intval($iQid));
     }
 
     /**
@@ -829,10 +827,14 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      * @param integer
      * @param string
      * @param string
+     * @param string|null language for answers text, default to admin language
      * @return array
      */
-    private function getOldAnswersInfo($iQid,$sType,$sField)
+    private function getOldAnswersInfo($iQid, $sType, $sField, $sLang = null)
     {
+        if (empty($sLang)) {
+            $sLang = $this->language;
+        }
         $aAnswers = array();
         switch ($sType) {
             case "Y":
@@ -843,7 +845,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                             'assessment_value' => $this->scoreforyes
                         ),
                         "N" => array(
-                            'answer'=>gt("No"),
+                            'answer' => gt("No"),
                             'assessment_value' => $this->scoreforno
                         )
                     );
@@ -852,35 +854,40 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 $oAnswersCode = Answer::model()->findAll(
                     array(
                         'condition' => "qid=:qid",
-                        'order'=>'sortorder',
-                        'params'=>array(":qid"=>$iQid)
+                        'order' => 'sortorder',
+                        'params' => array(":qid" => $iQid)
                     )
                 );
-                foreach($oAnswersCode as $oAnswerCode) {
+                foreach ($oAnswersCode as $oAnswerCode) {
                     $oAnswerL10n = AnswerL10n::model()->find(
                         "aid = :aid and language = :language",
-                        array(":aid" => $oAnswerCode->aid, ":language" => $this->language)
+                        array(":aid" => $oAnswerCode->aid, ":language" => $sLang)
+                    );
+                    /* No translation : use the code as answer text */
+                    $aAnswerL10n = $oAnswerL10n ? $oAnswerL10n->attributes : array(
+                        'answer' => $oAnswerCode->code,
+                        'language' => $sLang,
                     );
                     $aAnswers[$oAnswerCode->code] = array_merge(
-                        $oAnswerL10n->attributes,
+                        $aAnswerL10n,
                         $oAnswerCode->attributes
                     );
                 }
                 // Add other ??
-                $oQuestion = Question::model()->find("qid=:qid and parent_qid = 0",array(":qid"=>$iQid));
-                if($oQuestion && $oQuestion->other=="Y") {
+                $oQuestion = Question::model()->find("qid=:qid and parent_qid = 0", array(":qid" => $iQid));
+                if ($oQuestion && $oQuestion->other == "Y") {
                     $aAnswers["-oth-"] = array(
                         "qid" => $iQid,
                         "code" => "-oth-",
-                        "answer" => gt("Other"),
+                        "answer" => gT("Other", 'html', $sLang),
                         "sortorder" => 10000,
                         "assessment_value" => "0",
-                        "language" => $this->language,
+                        "language" => $sLang,
                     );
                 }
                 break;
         }
-        foreach($aAnswers as $sCode => $aAnswer) {
+        foreach ($aAnswers as $sCode => $aAnswer) {
             $aAnswers[$sCode]['count'] = $this->countOldAnswers($sField, $sCode);
         }
         return $aAnswers;
@@ -895,10 +902,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     private function countOldAnswers($sField, $sValue = "")
     {
         $sQuotedField = Yii::app()->db->quoteColumnName($sField);
-        if(App()->request->getPost('withuncompleted')) {
+        if (App()->request->getPost('withuncompleted')) {
             return PluginDynamic::model($this->sTableName)->count(
                 "{$sQuotedField}=:field{$sField}",
-                array(":field{$sField}"=>$sValue)
+                array(":field{$sField}" => $sValue)
             );
         } else {
             return PluginDynamic::model($this->sTableName)->count(
@@ -913,9 +920,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      * @param string
      * @return string html to be used as list
      */
-    private function getOldAnswerText($sField) {
+    private function getOldAnswerText($sField)
+    {
         $sQuotedField = Yii::app()->db->quoteColumnName($sField);
-        if(App()->request->getPost('withuncompleted')) {
+        if (App()->request->getPost('withuncompleted')) {
             $aResult = App()->db->createCommand(
                 "SELECT {$sQuotedField} FROM {$this->sTableName} WHERE {$sQuotedField} IS NOT NULL AND {$sQuotedField} != ''"
             )->queryAll();
@@ -938,40 +946,39 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     {
         $htmlOldAnswersTable = "";
         $oldSchema = $this->oldSchema;
-        $oldField = $this->getOldField($oldSchema,$iQid);
-        if($oldField && $oldField->name) {
-            $aOldAnswers=$this->getOldAnswersInfo($iQid, $sType, $oldField->name);
+        $oldField = $this->getOldField($oldSchema, $iQid);
+        if ($oldField && $oldField->name) {
+            $aOldAnswers = $this->getOldAnswersInfo($iQid, $sType, $oldField->name, $sLang);
             $iTotalValue = 0;
             foreach ($aOldAnswers as $aOldAnswer) {
-                if($aOldAnswer['assessment_value'] != 0) {
+                if ($aOldAnswer['assessment_value'] != 0) {
                     $iTotalValue += $aOldAnswer['count'];
                 }
             }
-            if($iTotalValue>0) {
+            if ($iTotalValue > 0) {
                 $htmlOldAnswersTable = "<div class='table-responsive'><table class='aciq-table table table-striped table-bordered'><thead><tr><td></td>";
-                $htmlOldAnswersTable.= CHtml::tag('th',array('class'=>"text-center"),$this->gT('Count','html',$sLang));
-                $htmlOldAnswersTable.= CHtml::tag('th',array('class'=>"text-center"),'%');
-                $htmlOldAnswersTable.= "</tr></thead><tbody>";
+                $htmlOldAnswersTable .= CHtml::tag('th', array('class' => "text-center"), $this->gT('Count', 'html', $sLang));
+                $htmlOldAnswersTable .= CHtml::tag('th', array('class' => "text-center"), '%');
+                $htmlOldAnswersTable .= "</tr></thead><tbody>";
                 foreach ($aOldAnswers as $aOldAnswer) {
-                    if($aOldAnswer['assessment_value']!=0) {
-                        $htmlOldAnswersTable.= "<tr>";
-                        $htmlOldAnswersTable.= CHtml::tag('th',array('class'=>"text-left"),$aOldAnswer['answer']);
-                        $htmlOldAnswersTable.= CHtml::tag('td',array('class'=>"text-center"),$aOldAnswer['count']);
-                        $sPercentage=($iTotalValue>0) ? str_pad(number_format($aOldAnswer['count']/$iTotalValue*100),3," ",STR_PAD_LEFT)."%" : "/";
-                        $htmlOldAnswersTable.= CHtml::tag('td',array('class'=>"text-center"),$sPercentage);
-                        $htmlOldAnswersTable.= "</tr>";
+                    if ($aOldAnswer['assessment_value'] != 0) {
+                        $htmlOldAnswersTable .= "<tr>";
+                        $htmlOldAnswersTable .= CHtml::tag('th', array('class' => "text-start"), $aOldAnswer['answer']);
+                        $htmlOldAnswersTable .= CHtml::tag('td', array('class' => "text-center"), $aOldAnswer['count']);
+                        $sPercentage = ($iTotalValue > 0) ? str_pad(number_format($aOldAnswer['count'] / $iTotalValue * 100), 3, " ", STR_PAD_LEFT) . "%" : "/";
+                        $htmlOldAnswersTable .= CHtml::tag('td', array('class' => "text-center"), $sPercentage);
+                        $htmlOldAnswersTable .= "</tr>";
                     }
                 }
-                $htmlOldAnswersTable.= "<tr>";
-                $htmlOldAnswersTable.= CHtml::tag('th',array(),gT('Total'));
-                $htmlOldAnswersTable.= CHtml::tag('td',array('class'=>"text-center"),$iTotalValue);
-                $htmlOldAnswersTable.= CHtml::tag('td',array('class'=>"text-center"),"100%");
-                $htmlOldAnswersTable.= "</tr>";
-                $htmlOldAnswersTable.= "</tbody></table></div>";
+                $htmlOldAnswersTable .= "<tr>";
+                $htmlOldAnswersTable .= CHtml::tag('th', array(), gT('Total', 'html', $sLang));
+                $htmlOldAnswersTable .= CHtml::tag('td', array('class' => "text-center"), $iTotalValue);
+                $htmlOldAnswersTable .= CHtml::tag('td', array('class' => "text-center"), "100%");
+                $htmlOldAnswersTable .= "</tr>";
+                $htmlOldAnswersTable .= "</tbody></table></div>";
             }
         }
         return $htmlOldAnswersTable;
-
     }
 
     /**
@@ -986,19 +993,19 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         }
         $oCriteria = new CDbCriteria();
         $oCriteria->addCondition("t.sid = :sid AND parent_qid = 0");
-        $oCriteria->params=array(":sid" => $this->iSurveyId);
+        $oCriteria->params = array(":sid" => $this->iSurveyId);
         $oCriteria->addInCondition("type", self::$aValidQuestion);
         $oCriteria->order = "group_order asc, question_order asc";
 
         $oQuestions = Question::model()->resetScope()->with('group')->findAll($oCriteria);
         $aoQuestionsInfo = array();
-        foreach($oQuestions as $oQuestion) {
+        foreach ($oQuestions as $oQuestion) {
             $key = "G" .
                 str_pad($oQuestion->group->group_order, 5, "0", STR_PAD_LEFT) .
                 "Q" .
                 str_pad($oQuestion->question_order, 5, "0", STR_PAD_LEFT);
-            $oAnswer = Answer::model()->count("qid=:qid and assessment_value<>0",array(":qid" => $oQuestion->qid));
-            if($oAnswer) {
+            $oAnswer = Answer::model()->count("qid=:qid and assessment_value<>0", array(":qid" => $oQuestion->qid));
+            if ($oAnswer) {
                 $oLangQuestion = QuestionL10n::model()->find(
                     "qid=:qid and language=:language",
                     array(':qid' => $oQuestion->qid, ':language' => $this->language)
@@ -1010,8 +1017,8 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 $aoQuestionsInfo[$key]->qid = $oQuestion->qid;
                 $aoQuestionsInfo[$key]->title = $oQuestion->title;
                 $aoQuestionsInfo[$key]->type = $oQuestion->type;
-                $aoQuestionsInfo[$key]->question = $oLangQuestion->question;
-                $aoQuestionsInfo[$key]->help = $oLangQuestion->help;
+                $aoQuestionsInfo[$key]->question = $oLangQuestion ? $oLangQuestion->question : "";
+                $aoQuestionsInfo[$key]->help = $oLangQuestion ? $oLangQuestion->help : "";
             }
         }
         return $aoQuestionsInfo;
@@ -1024,20 +1031,20 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     private function getCommentQuestion()
     {
         static $aoQuestionsInfo;
-        if(is_array($aoQuestionsInfo)) {
+        if (is_array($aoQuestionsInfo)) {
             return $aoQuestionsInfo;
         }
         $oCriteria = new CDbCriteria();
         $oCriteria->addCondition("t.sid=:sid AND parent_qid=0");
-        $oCriteria->params = array(":sid"=>$this->iSurveyId);
-        $oCriteria->addInCondition("type",self::$aTextQuestion);
-        $oCriteria->order="group_order asc, question_order asc";
+        $oCriteria->params = array(":sid" => $this->iSurveyId);
+        $oCriteria->addInCondition("type", self::$aTextQuestion);
+        $oCriteria->order = "group_order asc, question_order asc";
 
         $oQuestions = Question::model()->resetScope()->with('group')->findAll($oCriteria);
-        $aoQuestionsInfo=array();
-        foreach($oQuestions as $oQuestion){
+        $aoQuestionsInfo = array();
+        foreach ($oQuestions as $oQuestion) {
             $key = "G" . str_pad($oQuestion->group->group_order, 5, "0", STR_PAD_LEFT) .
-                "Q".str_pad($oQuestion->question_order, 5, "0", STR_PAD_LEFT);
+                "Q" . str_pad($oQuestion->question_order, 5, "0", STR_PAD_LEFT);
             $oLangQuestion = QuestionL10n::model()->find(
                 "qid=:qid and language=:language",
                 array(':qid' => $oQuestion->qid, ':language' => $this->language)
@@ -1049,8 +1056,8 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             $aoQuestionsInfo[$key]->qid = $oQuestion->qid;
             $aoQuestionsInfo[$key]->title = $oQuestion->title;
             $aoQuestionsInfo[$key]->type = $oQuestion->type;
-            $aoQuestionsInfo[$key]->question = $oLangQuestion->question;
-            $aoQuestionsInfo[$key]->help = $oLangQuestion->help;
+            $aoQuestionsInfo[$key]->question = $oLangQuestion ? $oLangQuestion->question : "";
+            $aoQuestionsInfo[$key]->help = $oLangQuestion ? $oLangQuestion->help : "";
         }
         return $aoQuestionsInfo;
     }
@@ -1059,7 +1066,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      * ordered by order
      * @return Object[]
      */
-    private  function getAllQuestion()
+    private function getAllQuestion()
     {
         $oDelphiQuestions = $this->getDelphiQuestion();
         $oCommentQuestions = $this->getCommentQuestion();
@@ -1067,19 +1074,19 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             $oDelphiQuestions,
             $oCommentQuestions
         );
-        ksort ($oAllQuestions);
+        ksort($oAllQuestions);
         return $oAllQuestions;
     }
 
     /**
      * do the question of type
      * @var integer qid : the related question
-     * @var strint type : the question type 
+     * @var strint type : the question type
      * @var string action : the action
      * @var mixed oldSchema ÷ the old datatable
-     * @var mixed sDo : action to do 
+     * @var mixed sDo : action to do
      */
-    private function doQuestion($iQid, $sType, $sAction, $oldSchema = NULL, $sDo = null)
+    private function doQuestion($iQid, $sType, $sAction, $oldSchema = null, $sDo = null)
     {
         // Validate the delphi question
         $oQuestionBase = Question::model()->find(
@@ -1087,7 +1094,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             array(":sid" => $this->iSurveyId, ":qid" => $iQid)
         );
 
-        if(!$oQuestionBase) {
+        if (!$oQuestionBase) {
             $this->addResult("No question {$iQid} in survey : {$sDo}", 'error');
             return false;
         }
@@ -1097,19 +1104,19 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 "sid=:sid AND title=:title and parent_qid = 0",
                 array(":sid" => $this->iSurveyId,":title" => "{$sCode}{$sType}")
             );
-            if($oQuestion) {
-                $oHidden = QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'",array(":qid" => $oQuestion->qid));
+            if ($oQuestion) {
+                $oHidden = QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'", array(":qid" => $oQuestion->qid));
             }
             $bHidden = (isset($oHidden) && $oHidden->value);
-            switch($sDo) {
+            switch ($sDo) {
                 case 'none':
-                    if($oQuestion) {
+                    if ($oQuestion) {
                         $this->addResult(sprintf($this->gT("%s exist in survey."), $oQuestion->title), 'warning');
                     }
                     return;
                 case 'hide':
-                    if($oQuestion && !$bHidden) {
-                        if($this->setQuestionHidden($oQuestion->qid)) {
+                    if ($oQuestion && !$bHidden) {
+                        if ($this->setQuestionHidden($oQuestion->qid)) {
                             $this->aResult['success'][] = sprintf($this->gT("%s was hide to respondant."), $oQuestion->title);
                         } else {
                             $this->aResult['warning'][] = sprintf($this->gT("%s unable to hide to respondant."), $oQuestion->title);
@@ -1120,18 +1127,18 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                     $sAction = 'createupdate';
                     break;
                 case 'update':
-                    if($bHidden) {
-                        if($this->setQuestionShown($oQuestion->qid)) {
+                    if ($bHidden) {
+                        if ($this->setQuestionShown($oQuestion->qid)) {
                             $this->aResult['success'][] = sprintf($this->gT("%s was shown to respondant."), $oQuestion->title);
                         } else {
                             $this->aResult['warning'][] = sprintf($this->gT("%s unable to shown to respondant."), $oQuestion->title);
                         }
                     }
-                    $sAction='update';
+                    $sAction = 'update';
                     break;
                 case 'show':
                     if ($bHidden) {
-                        if($this->setQuestionShown($oQuestion->qid)) {
+                        if ($this->setQuestionShown($oQuestion->qid)) {
                             $this->aResult['success'][] = sprintf($this->gT("%s was shown to respondant."), $oQuestion->title);
                         } else {
                             $this->aResult['warning'][] = sprintf($this->gT("%s unable to shown to respondant."), $oQuestion->title);
@@ -1139,7 +1146,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                     }
                     return;
                 default:
-                    $this->addResult(sprintf($this->gT("Unknow action %s %s %s %s in survey", $sDo, $iQid, $sType, $sAction),'warning'));
+                    $this->addResult(sprintf($this->gT("Unknow action %s %s %s %s in survey"), $sDo, $iQid, $sType, $sAction), 'warning');
                     return false;
             }
         }
@@ -1150,14 +1157,19 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         $aDelphiKeys = array_keys($this->aDelphiCodes);
         $aDelphiCodes = $this->aDelphiCodes;
 
-        if ($sAction=='create' || $sAction=='createupdate') {
+        if ($sAction == 'create' || $sAction == 'createupdate') {
+            /* Activated survey : no question creation (as LimeSurvey core) */
+            if ($this->bSurveyActivated) {
+                $this->addResult(sprintf($this->gT("Survey is activated : unable to create question %s."), $sCode . $sType), 'error');
+                return false;
+            }
             //Existing question
             $oQuestion = Question::model()->find(
                 "sid=:sid AND title=:title and parent_qid = 0",
                 array(":sid" => $this->iSurveyId, ":title" => "{$sCode}{$sType}")
             );
             if ($oQuestion) {
-                $this->addResult(sprintf($this->gT("A question with code %s already exist in your survey, can not create a new one"), $sCode.$sType),'error');
+                $this->addResult(sprintf($this->gT("A question with code %s already exist in your survey, can not create a new one"), $sCode . $sType), 'error');
                 return false;
             }
             //Validate if we can add question
@@ -1166,37 +1178,37 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                     "sid=:sid AND title=:title and parent_qid = 0",
                     array(":sid" => $this->iSurveyId, ":title" => "{$sCode}{$aDelphiCodes[$sType]['need']}")
                 );
-                if(!$oQuestionExist) {
-                    $this->addResult(sprintf($this->gT("Question %s need a %s"), $sCode.$sType, $sCode.$aDelphiCodes[$sType]['need']));
+                if (!$oQuestionExist) {
+                    $this->addResult(sprintf($this->gT("Question %s need a %s"), $sCode . $sType, $sCode . $aDelphiCodes[$sType]['need']));
                     return false;
                 }
             }
             $iOrder = $oQuestionBase->question_order;
-            if($sType=="comm") {
+            if ($sType == "comm") {
                 $iOrder++;
             }
-            if($iNewQid=$this->createQuestion($sCode,$sType,$iGid,$iOrder)) {
+            if ($iNewQid = $this->createQuestion($sCode, $sType, $iGid, $iOrder)) {
                 $oSurvey = Survey::model()->findByPk($this->iSurveyId);
                 $aLangs = $oSurvey->getAllLanguages();
                 if (isset($aDelphiCodes[$sType]['hidden'])) {
                     $this->setQuestionHidden($iNewQid);
                 }
                 if (isset($aDelphiCodes[$sType]['condition'])) {
-                    $this->setQuestionCondition($iNewQid,$sType,$sCode);
+                    $this->setQuestionCondition($iNewQid, $sType, $sCode);
                 }
             } else {
-                $this->addResult(sprintf($this->gT("Question with %s can not be created"), $sCode.$sType),'error');
+                $this->addResult(sprintf($this->gT("Question with %s can not be created"), $sCode . $sType), 'error');
                 return false;
             }
         }
-        if($sAction=='update' || $sAction=='createupdate') {
+        if ($sAction == 'update' || $sAction == 'createupdate') {
             $oQuestion = Question::model()->find(
                 "sid=:sid AND title=:title and parent_qid = 0",
                 array(":sid" => $this->iSurveyId, ":title" => "{$sCode}{$sType}")
             );
 
-            if(!$oQuestion) {
-                $this->addResult(sprintf($this->gT("Question with code %s don't exist in your survey"), $sCode.$sType),'error');
+            if (!$oQuestion) {
+                $this->addResult(sprintf($this->gT("Question with code %s don't exist in your survey"), $sCode . $sType), 'error');
                 return false;
             }
             $oSurvey = Survey::model()->findByPk($this->iSurveyId);
@@ -1204,16 +1216,16 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             // We have the id
             switch ($sType) {
                 case 'res':
-                    if(isset($aScores[$iQid]['score'])) {
+                    if (isset($aScores[$iQid]['score'])) {
                         $iCount = QuestionL10n::model()->updateAll(
-                            array('question'=>$aScores[$iQid]['score']),
+                            array('question' => $aScores[$iQid]['score']),
                             "qid=:qid",
                             array(":qid" => $oQuestion->qid)
                         );
                         $this->addResult(sprintf($this->gT("%s updated with %s"), $oQuestion->title, $aScores[$iQid]['score']), 'success');
                     } else {
                         $iCount = QuestionL10n::model()->updateAll(
-                            array('question'=>""),
+                            array('question' => ""),
                             "qid=:qid",
                             array(":qid" => $oQuestion->qid)
                         );
@@ -1221,42 +1233,43 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                     }
                     break;
                 case 'hist':
-                    $bGoood = true;
                     $oQuestionBase = Question::model()->find(
                         "qid=:qid and parent_qid = 0",
                         array(":qid" => $iQid)
                     );
                     if ($oQuestionBase) {
                         $aSuccessLang = array();
-                        foreach($aLangs as $sLang) {
+                        foreach ($aLangs as $sLang) {
                             $oQuestionL10nBase = QuestionL10n::model()->find(
                                 "qid=:qid AND language=:language",
                                 array(":qid" => $iQid, ":language" => $sLang)
                             );
-                            if ($oQuestionL10nBase) {
-                                $newQuestionHelp = $oQuestionL10nBase->question;
-                                if ($oldAnswerTable = $this->getOldAnswerTable($oQuestionBase->qid, $oQuestionBase->type, $sLang)) {
-                                    $newQuestionHelp .= "<hr>";
-                                    $newQuestionHelp .= $oldAnswerTable;
-                                }
-                                $newQuestionHelp = "<div class='aciq-content'>" . $newQuestionHelp . "</div>";
-                                QuestionL10n::model()->updateAll(
-                                    array('help' => $newQuestionHelp),
-                                    "qid=:qid AND language=:language",
-                                    array(":qid" => $oQuestion->qid, ":language" => $sLang)
-                                );
+                            /* Translation of the history question to be updated */
+                            $oQuestionL10nHistory = QuestionL10n::model()->find(
+                                "qid=:qid AND language=:language",
+                                array(":qid" => $oQuestion->qid, ":language" => $sLang)
+                            );
+                            if (!$oQuestionL10nBase || !$oQuestionL10nHistory) {
+                                $this->addResult(sprintf($this->gT("Unable to find %s to update history for language %s."), $iQid, $sLang), 'error');
+                                continue;
+                            }
+                            $newQuestionHelp = $oQuestionL10nBase->question;
+                            if ($oldAnswerTable = $this->getOldAnswerTable($oQuestionBase->qid, $oQuestionBase->type, $sLang)) {
+                                $newQuestionHelp .= "<hr>";
+                                $newQuestionHelp .= $oldAnswerTable;
+                            }
+                            $oQuestionL10nHistory->help = "<div class='aciq-content'>" . $newQuestionHelp . "</div>";
+                            /* Validate and save only help : other fields (question …) are not updated */
+                            if ($oQuestionL10nHistory->save(true, array('help'))) {
                                 $aSuccessLang[] = $sLang;
-                            }else{
-                                $this->addResult(sprintf($this->gT("Unable to find %s to update history for language %s."),$iQid,$sLang),'error');
+                            } else {
+                                $this->addResult(sprintf($this->gT("Unable to update history of %s for language %s."), $iQid, $sLang), 'error', $oQuestionL10nHistory);
                             }
                         }
                         $this->setQuestionDelphi($oQuestion->qid);
-                        $this->addResult(sprintf($this->gT("%s (%s) - question help updated with list of answers."),$oQuestionBase->title.$sType,join(",",$aSuccessLang)),'success');
-                    } else {
-                        $bGoood = false;
-                    }
-                    if($bGoood) {
-                        $this->addResult(sprintf($this->gT("%s (%s) - question help updated ."),$oQuestionBase->title.$sType,join(",",$aLangs)),'success');
+                        if (!empty($aSuccessLang)) {
+                            $this->addResult(sprintf($this->gT("%s (%s) - question help updated with list of answers."), $oQuestionBase->title . $sType, join(",", $aSuccessLang)), 'success');
+                        }
                     }
                     break;
                 case 'comm':
@@ -1267,24 +1280,24 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                         "sid=:sid AND title=:title and parent_qid = 0",
                         array(":sid" => $this->iSurveyId, ":title" => "{$sCode}comm")
                     );
-                    if($oQuestionExist && $this->oldSchema) {
+                    if ($oQuestionExist && $this->oldSchema) {
                         $sColumnName = $this->getOldField(
                             $this->oldSchema,
                             $oQuestionExist->qid
                         );
-                        if($sColumnName) {
+                        if ($sColumnName) {
                             $baseQuestionText = $this->getOldAnswerText($sColumnName->name);
-                            foreach($aLangs as $sLang) {
+                            foreach ($aLangs as $sLang) {
                                 $newQuestionHelp = "<div class='aciq-content'>" . $baseQuestionText . "</div>";
                                 QuestionL10n::model()->updateAll(
-                                    array('help'=>$newQuestionHelp),
-                                        "qid=:qid AND language=:language",
-                                        array(":qid" => $oQuestion->qid, ":language" => $sLang)
-                                    );
+                                    array('help' => $newQuestionHelp),
+                                    "qid=:qid AND language=:language",
+                                    array(":qid" => $oQuestion->qid, ":language" => $sLang)
+                                );
                             }
 
                             $this->setQuestionDelphi($oQuestion->qid);
-                            $this->addResult(sprintf($this->gT("%s (%s) - question help updated with list of answers."),$oQuestionBase->title.$sType,join(",",$aLangs)),'success');
+                            $this->addResult(sprintf($this->gT("%s (%s) - question help updated with list of answers."), $oQuestionBase->title . $sType, join(",", $aLangs)), 'success');
                         } else {
                             $newQuestionHelp = "";
                             $sColumnName = $this->getOldField(
@@ -1293,11 +1306,11 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                             );
                             Question::model()->updateAll(
                                 array('help' => $newQuestionText),
-                                "qid=:qid",array(":qid" => $oQuestion->qid)
+                                "qid=:qid",
+                                array(":qid" => $oQuestion->qid)
                             );
-                            $this->addResult(sprintf($this->gT("%s question help cleared: question was not found in old survey."),$oQuestionBase->title.$sType),'warning');
+                            $this->addResult(sprintf($this->gT("%s question help cleared: question was not found in old survey."), $oQuestionBase->title . $sType), 'warning');
                         }
-
                     }
                     break;
                 case 'cgd':
@@ -1308,34 +1321,34 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                         "sid=:sid AND title=:title and parent_qid = 0",
                         array(":sid" => $this->iSurveyId, ":title" => "{$sCode}cgd")
                     );
-                    if($oQuestionExist) {
-                        $sColumnName=$this->getOldField($oldSchema,$oQuestionExist->qid);
+                    if ($oQuestionExist) {
+                        $sColumnName = $this->getOldField($oldSchema, $oQuestionExist->qid);
                         $oQuestionToUpdate = Question::model()->find(
                             "sid=:sid AND title=:title and parent_qid = 0",
                             array(":sid" => $this->iSurveyId, ":title" => $oQuestionBase->title . $sType)
                         );
-                        if($sColumnName && $oQuestionToUpdate) {
+                        if ($sColumnName && $oQuestionToUpdate) {
                             $baseQuestionText = $this->getOldAnswerText($sColumnName->name);
-                            foreach($aLangs as $sLang) {
+                            foreach ($aLangs as $sLang) {
                                 $newQuestionText = "<div class='aciq-accordion'>";
-                                $newQuestionText .= "<p class='aciq-title comment-title'>".$this->get("commenthist_{$sLang}", 'Survey', $this->iSurveyId,$this->gT('Previous comment(s).','html',$sLang)).$sLang."</p>";
-                                $newQuestionText .= "<div class='aciq-content'>".$baseQuestionText."</div>";
+                                $newQuestionText .= "<p class='aciq-title comment-title'>" . $this->get("commenthist_{$sLang}", 'Survey', $this->iSurveyId, $this->gT('Previous comment(s).', 'html', $sLang)) . $sLang . "</p>";
+                                $newQuestionText .= "<div class='aciq-content'>" . $baseQuestionText . "</div>";
                                 $newQuestionText .= "</div>";
                                 QuestionL10n::model()->updateAll(
                                     array('question' => $newQuestionText),
                                     "qid=:qid AND language=:language",
-                                    array(":qid"=>$oQuestionToUpdate->qid,":language"=>$sLang)
+                                    array(":qid" => $oQuestionToUpdate->qid,":language" => $sLang)
                                 );
                             }
                             $oQuestionDelphi = Question::model()->find(
                                 'sid=:sid AND title=:title and parent_qid = 0',
-                                array(":sid" => $this->iSurveyId, ":title" => $oQuestionBase->title .$sType)
+                                array(":sid" => $this->iSurveyId, ":title" => $oQuestionBase->title . $sType)
                             );
-                            if($oQuestionDelphi) {
+                            if ($oQuestionDelphi) {
                                 $this->setQuestionDelphi($oQuestionDelphi->qid);
-                                $this->addResult(sprintf($this->gT("%s (%s) - question help updated with list of answers."),$oQuestionBase->title.$sType,join(",",$aLangs)),'success');
+                                $this->addResult(sprintf($this->gT("%s (%s) - question help updated with list of answers."), $oQuestionBase->title . $sType, join(",", $aLangs)), 'success');
                             } else {
-                                $this->addResult(sprintf($this->gT("%s question help was not updated: unable to find question."),$oQuestionBase->title.$sType),'warning');
+                                $this->addResult(sprintf($this->gT("%s question help was not updated: unable to find question."), $oQuestionBase->title . $sType), 'warning');
                             }
                         }
                     }
@@ -1358,32 +1371,33 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         $aLangs = $oSurvey->getAllLanguages();
         $oQuestionBase = Question::model()->find(
             "sid=:sid AND qid=:qid and parent_qid = 0",
-            array(":sid" => $this->iSurveyId, ":qid"=>$iQid));
+            array(":sid" => $this->iSurveyId, ":qid" => $iQid)
+        );
         if (!$oQuestionBase) {
-            $this->addResult(sprintf($this->gT("No question %s in survey"),$iQid), 'error');
+            $this->addResult(sprintf($this->gT("No question %s in survey"), $iQid), 'error');
             return false;
         }
         $sCode = $oQuestionBase->title;
         $oQuestion = Question::model()->find(
             "sid=:sid AND title=:title and parent_qid = 0",
-            array(":sid" => $this->iSurveyId, ":title"=>"{$sCode}h")
+            array(":sid" => $this->iSurveyId, ":title" => "{$sCode}h")
         );
-        if($oQuestion) {
+        if ($oQuestion) {
             $oHidden = QuestionAttribute::model()->find(
                 "qid=:qid AND attribute='hidden'",
                 array(":qid" => $oQuestion->qid)
             );
         }
         $bHidden = !empty($oHidden->value);
-        switch($sAction) {
+        switch ($sAction) {
             case 'none':
-                if($oQuestion) {
+                if ($oQuestion) {
                     $this->addResult(sprintf($this->gT("%s exist in survey."), $oQuestion->title), 'warning');
                 }
                 return;
             case 'hide':
-                if($oQuestion && !$bHidden) {
-                    if($this->setQuestionHidden($oQuestion->qid)) {
+                if ($oQuestion && !$bHidden) {
+                    if ($this->setQuestionHidden($oQuestion->qid)) {
                         $this->aResult['success'][] = sprintf($this->gT("%s was hide to respondant"), $oQuestion->title);
                     } else {
                         $this->aResult['warning'][] = sprintf($this->gT("%s unable to hide to respondant"), $oQuestion->title);
@@ -1391,49 +1405,56 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 }
                 return;
             case 'create':
+                /* Activated survey : no question creation (as LimeSurvey core) */
+                if ($this->bSurveyActivated) {
+                    $this->addResult(sprintf($this->gT("Survey is activated : unable to create question %s."), $sCode . "h"), 'error');
+                    return false;
+                }
                 //Existing question
-                if($oQuestion) {
-                    $this->addResult(sprintf($this->gT("A question with code %s already exist in your survey, can not create a new one"), $sCode."h"),'error');
+                if ($oQuestion) {
+                    $this->addResult(sprintf($this->gT("A question with code %s already exist in your survey, can not create a new one"), $sCode . "h"), 'error');
                     return false;
                 }
                 $iOrder = $oQuestionBase->question_order;
-                if(strlen($oQuestionBase->title) > 4 && substr($oQuestionBase->title, -4) === "comm") {
+                if (strlen($oQuestionBase->title) > 4 && substr($oQuestionBase->title, -4) === "comm") {
                     //Try to find all question
                     $oQuestionDelphi = Question::model()->find(
                         "sid=:sid and title=:title and parent_qid = 0",
-                        array(":sid"=>$this->iSurveyId, ":title"=>substr($oQuestionBase->title,0, strlen($oQuestionBase->title)-4))
+                        array(":sid" => $this->iSurveyId, ":title" => substr($oQuestionBase->title, 0, strlen($oQuestionBase->title) - 4))
                     );
-                    if($oQuestionDelphi) {
+                    if ($oQuestionDelphi) {
                         $iOrder = $oQuestionDelphi->question_order;
                     }
                 }
-                if($iNewQid = $this->createQuestion($oQuestionBase->title, "h", $oQuestionBase->gid, $iOrder)) {
+                if ($iNewQid = $this->createQuestion($oQuestionBase->title, "h", $oQuestionBase->gid, $iOrder)) {
                     $oQuestion = Question::model()->find(
                         "sid=:sid AND qid=:qid and parent_qid = 0",
-                        array(":sid"=> $this->iSurveyId, ":qid"=>$iNewQid)
+                        array(":sid" => $this->iSurveyId, ":qid" => $iNewQid)
                     );
-                } else{
-                    $this->addResult(sprintf($this->gT("Unable to create %s question in survey."), $oQuestion->title), 'error');
+                } else {
+                    $this->addResult(sprintf($this->gT("Unable to create %s question in survey."), $sCode . "h"), 'error');
                     return;
                 }
+                // no break : update the created question
             case 'update':
                 if ($oQuestion) {
                     if ($bHidden) {
-                        if($this->setQuestionShown($oQuestion->qid)) {
-                            $this->aResult['success'][] = sprintf($this->gT("%s was shown to respondant"),$oQuestion->title);
+                        if ($this->setQuestionShown($oQuestion->qid)) {
+                            $this->aResult['success'][] = sprintf($this->gT("%s was shown to respondant"), $oQuestion->title);
                         } else {
-                            $this->aResult['warning'][] = sprintf($this->gT("%s unable to shown to respondant"),$oQuestion->title);
+                            $this->aResult['warning'][] = sprintf($this->gT("%s unable to shown to respondant"), $oQuestion->title);
                         }
                     }
-                    if($oQuestionBase && $this->oldSchema) {
+                    if ($oQuestionBase && $this->oldSchema) {
                         $sColumnName = $this->getOldField($this->oldSchema, $oQuestionBase->qid);
-                        if($sColumnName) {
+                        if ($sColumnName) {
                             $baseQuestionText = $this->getOldAnswerText($sColumnName->name);
-                            foreach($aLangs as $sLang) {
+                            foreach ($aLangs as $sLang) {
                                 $oQuestionCommentLang = QuestionL10n::model()->find(
                                     "language=:language AND qid=:qid",
-                                    array(":language"=>$sLang, ":qid"=>$oQuestionBase->qid));
-                                if($oQuestionCommentLang) {
+                                    array(":language" => $sLang, ":qid" => $oQuestionBase->qid)
+                                );
+                                if ($oQuestionCommentLang) {
                                     $newQuestionHelp = "<div class='aciq-content'>" .
                                         "<div class='aciq-question-comment'>" . $oQuestionCommentLang->question . "</div>" .
                                         $baseQuestionText .
@@ -1452,29 +1473,27 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                                 array(":sid" => $this->iSurveyId, ":qid" => $oQuestion->qid)
                             );
                             $this->setQuestionDelphi($oQuestion->qid);
-                            $this->addResult(sprintf($this->gT("%s (%s) - question help updated with list of answers."), $oQuestionBase->title."h",join(",",$aLangs)),'success');
-                        }
-                        else
-                        {
+                            $this->addResult(sprintf($this->gT("%s (%s) - question help updated with list of answers."), $oQuestionBase->title . "h", join(",", $aLangs)), 'success');
+                        } else {
                             $newQuestionHelp = "";
-                            QuestionL10n::model()->updateAll(array('help'=>$newQuestionText),"qid=:qid",array(":qid" => $oQuestion->qid));
-                            $this->addResult(sprintf($this->gT("%s question help cleared: question was not found in old survey."),$oQuestionBase->title."h"),'warning');
+                            QuestionL10n::model()->updateAll(array('help' => $newQuestionHelp), "qid=:qid", array(":qid" => $oQuestion->qid));
+                            $this->addResult(sprintf($this->gT("%s question help cleared: question was not found in old survey."), $oQuestionBase->title . "h"), 'warning');
                         }
                     }
                 }
                 break;
             case 'show':
-                if($bHidden) {
-                    if($this->setQuestionShown($oQuestion->qid)) {
-                        $this->aResult['success'][]=sprintf($this->gT("%s was shown to respondant"),$oQuestion->title);
+                if ($bHidden) {
+                    if ($this->setQuestionShown($oQuestion->qid)) {
+                        $this->aResult['success'][] = sprintf($this->gT("%s was shown to respondant"), $oQuestion->title);
                     } else {
-                        $this->aResult['warning'][]=sprintf($this->gT("%s unable to shown to respondant"),$oQuestion->title);
+                        $this->aResult['warning'][] = sprintf($this->gT("%s unable to shown to respondant"), $oQuestion->title);
                     }
                 }
                 break;
             default:
-                $this->addResult("Unknow action {$sDo} {$iQid} {$sType} {$sAction} in survey",'warning');
-                $this->log("Unknow action {$sDo} {$iQid} {$sType} {$sAction} in survey",'error');
+                $this->addResult(sprintf($this->gT("Unknow action %s for %s in survey"), $sAction, $iQid), 'warning');
+                $this->log("Unknow action {$sAction} for {$iQid} in survey", 'error');
                 return false;
         }
     }
@@ -1488,6 +1507,13 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      */
     private function createQuestion($sCode, $sType, $iGid, $iOrder)
     {
+        if (empty($this->aDelphiCodes[$sType]['questiontype'])) {
+            $this->addResult(sprintf($this->gT("Unknow question type for %s."), $sCode . $sType), 'error');
+            return false;
+        }
+        $sNewQuestionType = $this->aDelphiCodes[$sType]['questiontype'];
+        /* Renumbering and question save in one transaction (if not already in a transaction) */
+        $oTransaction = App()->db->getCurrentTransaction() ? null : App()->db->beginTransaction();
         //Need to renumber all questions on or after this
         $sQuery = "UPDATE {{questions}} SET question_order=question_order+1 WHERE sid=:sid AND gid=:gid AND parent_qid = 0 AND question_order >= :order";
         App()->db->createCommand($sQuery)
@@ -1499,11 +1525,6 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 )
             )
             ->query();
-        if ($sType=="h") {
-            $sNewQuestionType = "X";
-        } else {
-            $sNewQuestionType = $this->aDelphiCodes[$sType]['questiontype'];
-        }
         switch ($sType) {
             case 'hist':
                 break;
@@ -1513,7 +1534,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             case 'comh':
                 $oQuestionComment = Question::model()->find(
                     "sid=:sid and title=:title and parent_qid = 0",
-                    array(":sid" => $this->iSurveyId, ":title" => $sCode."comm")
+                    array(":sid" => $this->iSurveyId, ":title" => $sCode . "comm")
                 );
                 break;
             case "h":
@@ -1525,43 +1546,43 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             default:
                 break;
         }
-        $oQuestion= new Question;
+        $oQuestion = new Question();
         $oQuestion->sid = $this->iSurveyId;
         $oQuestion->gid = $iGid;
-        $oQuestion->title = $sCode.$sType;
+        $oQuestion->title = $sCode . $sType;
         $oQuestion->preg = '';
         $oQuestion->other = 'N';
         $oQuestion->mandatory = 'N';
-        $oQuestion->type=$sNewQuestionType;
+        $oQuestion->type = $sNewQuestionType;
         $oQuestion->question_order = $iOrder;
 
         $oSurvey = Survey::model()->findByPk($this->iSurveyId);
-        if($oQuestion->save()) {
+        if ($oQuestion->save()) {
             $iQuestionId = $oQuestion->qid;
-            
+
             $aLang = $oSurvey->getAllLanguages();
-            foreach($aLang as $sLang) {
+            foreach ($aLang as $sLang) {
                 $newQuestionText = "";
                 switch ($sType) {
                     case 'hist':
-                        $newQuestionText = $this->get("historytext_{$sLang}", 'Survey', $this->iSurveyId,"");
-                        if(trim($newQuestionText) == "") {
-                            $newQuestionText = $this->gT('Previous proposal and results','html',$sLang);
+                        $newQuestionText = $this->get("historytext_{$sLang}", 'Survey', $this->iSurveyId, "");
+                        if (trim($newQuestionText) == "") {
+                            $newQuestionText = $this->gT('Previous proposal and results', 'html', $sLang);
                         }
-                        $newQuestionText = "<p class='aciq-default'>".$newQuestionText."</p>";
+                        $newQuestionText = "<p class='aciq-default mb-0'>" . $newQuestionText . "</p>";
                         break;
                     case 'comm':
-                        $newQuestionText = $this->get("commenttext_{$sLang}", 'Survey', $this->iSurveyId,"");
-                        if(trim($newQuestionText) == "") {
-                            $newQuestionText = $this->gT('Please explain why.','html',$sLang);
+                        $newQuestionText = $this->get("commenttext_{$sLang}", 'Survey', $this->iSurveyId, "");
+                        if (trim($newQuestionText) == "") {
+                            $newQuestionText = $this->gT('Please explain why.', 'html', $sLang);
                         }
                         break;
                     case 'commh':
-                        $newQuestionText = $this->get("commenthist_{$sLang}", 'Survey', $this->iSurveyId,"");
-                        if(trim($newQuestionText) == "") {
-                            $newQuestionText = $this->gT('Previous comment(s).','html',$sLang);
+                        $newQuestionText = $this->get("commenthist_{$sLang}", 'Survey', $this->iSurveyId, "");
+                        if (trim($newQuestionText) == "") {
+                            $newQuestionText = $this->gT('Previous comment(s).', 'html', $sLang);
                         }
-                        $newQuestionText = "<p class='aciq-default'>".$newQuestionText."</p>";
+                        $newQuestionText = "<p class='aciq-default mb-0'>" . $newQuestionText . "</p>";
                         //~ if($oQuestionComment) {
                             //~ $oQuestionL10nComment = QuestionL10n::model()->find(
                                 //~ "qid=:qid AND language=:language",array(":qid" => $oQuestionComment->qid, ":language" => $sLang)
@@ -1572,11 +1593,11 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                         //~ }
                         break;
                     case 'h':
-                        $newQuestionText = $this->get("commenthist_{$sLang}", 'Survey', $this->iSurveyId,"");
-                        if(trim($newQuestionText) == "") {
-                            $newQuestionText = $this->gT('Previous comment(s).','html',$sLang);
+                        $newQuestionText = $this->get("commenthist_{$sLang}", 'Survey', $this->iSurveyId, "");
+                        if (trim($newQuestionText) == "") {
+                            $newQuestionText = $this->gT('Previous comment(s).', 'html', $sLang);
                         }
-                        $newQuestionText = "<p class='aciq-default'>".$newQuestionText."</p>";
+                        $newQuestionText = "<p class='aciq-default mb-0'>" . $newQuestionText . "</p>";
                         //~ if($oQuestionComment) {
                             //~ $oQuestionL10nComment = QuestionL10n::model()->find(
                                 //~ "qid=:qid AND language=:language",array(":qid" => $oQuestionComment->qid, ":language" => $sLang)
@@ -1590,21 +1611,35 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                         $newQuestionText = "";
                         break;
                 }
-                $oLangQuestion= new QuestionL10n;
+                $oLangQuestion = new QuestionL10n();
                 $oLangQuestion->qid = $oQuestion->qid;
                 $oLangQuestion->question = $newQuestionText;
                 $oLangQuestion->help = "";
                 $oLangQuestion->language = $sLang;
-                if(!$oLangQuestion->save()) {
-                    $this->log(\CVarDumper::dumpAsString($oLangQuestion->getErrors()),'error');
+                if (!$oLangQuestion->save()) {
+                    /* Revert question, translations and renumbering : question must exist in all languages */
+                    if ($oTransaction) {
+                        $oTransaction->rollback();
+                    }
+                    $this->addResult(sprintf($this->gT("Unable to create question %s for language %s, probably a database issue: the creation was cancelled, run “Check data integrity” in LimeSurvey and try again."), $sCode . $sType, $sLang), 'error', $oLangQuestion);
+                    $this->log("Unable to create question {$sCode}{$sType} for language {$sLang}", 'error');
+                    $this->log(\CVarDumper::dumpAsString($oLangQuestion->getErrors()), 'error');
+                    return false;
                 }
             }
-            $this->addResult(sprintf($this->gT("Created question %s."),$sCode.$sType),'success');
+            if ($oTransaction) {
+                $oTransaction->commit();
+            }
+            $this->addResult(sprintf($this->gT("Created question %s."), $sCode . $sType), 'success');
             return $iQuestionId;
         }
-        $this->addResult("Unable to create question {$sCode}{$sType}, please contact the software developer.",'error',$oQuestion->getErrors());
-        $this->log("Unable to create question {$sCode}{$sType}",'error');
-        $this->log(\CVarDumper::dumpAsString($oQuestion->getErrors()),'error');
+        /* Revert renumbering */
+        if ($oTransaction) {
+            $oTransaction->rollback();
+        }
+        $this->addResult(sprintf($this->gT("Unable to create question %s, probably a database issue: the creation was cancelled, run “Check data integrity” in LimeSurvey and try again."), $sCode . $sType), 'error', $oQuestion);
+        $this->log("Unable to create question {$sCode}{$sType}", 'error');
+        $this->log(\CVarDumper::dumpAsString($oQuestion->getErrors()), 'error');
     }
     private function setQuestionHidden($iQid)
     {
@@ -1619,16 +1654,16 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             "qid=:qid AND attribute='hidden'",
             array(":qid" => $iQid)
         );
-        if(!$oAttribute) {
-            $oAttribute=new QuestionAttribute;
+        if (!$oAttribute) {
+            $oAttribute = new QuestionAttribute();
             $oAttribute->qid = $iQid;
             $oAttribute->attribute = "hidden";
         }
-        $oAttribute->value=1;
-        if($oAttribute->save()) {
+        $oAttribute->value = 1;
+        if ($oAttribute->save()) {
             return true;
         } else {
-            $this->addResult("Unable to set {$iQid} hidden",'error',$oAttribute->getErrors());
+            $this->addResult("Unable to set {$iQid} hidden", 'error', $oAttribute);
         }
     }
     private function setQuestionDelphi($iQid)
@@ -1644,17 +1679,49 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             "qid=:qid AND attribute='iterativeQuestion'",
             array(":qid" => $iQid)
         );
-        if(!$oAttribute) {
-            $oAttribute = new QuestionAttribute;
+        if (!$oAttribute) {
+            $oAttribute = new QuestionAttribute();
             $oAttribute->qid = $iQid;
             $oAttribute->attribute = "iterativeQuestion";
         }
         $oAttribute->value = 1;
-        if($oAttribute->save()) {
-            return true;
-        } else {
-            $this->addResult(sprintf($this->gT("Unable to set %s iterativeQuestion"),$iQid),'error',$oAttribute->getErrors());
-            $this->log(\CVarDumper::dumpAsString($oAttribute->getErrors()),'error');
+        if (!$oAttribute->save()) {
+            $this->addResult(sprintf($this->gT("Unable to set %s iterativeQuestion"), $iQid), 'error', $oAttribute);
+            $this->log(\CVarDumper::dumpAsString($oAttribute->getErrors()), 'error');
+            return;
+        }
+        $this->setQuestionHistoryCssClass($iQid);
+        return true;
+    }
+
+    /**
+     * Add the bootstrap classes for history question in cssclass question attribute
+     * Keep the existing classes
+     * @param integer $iQid
+     * @return void
+     */
+    private function setQuestionHistoryCssClass($iQid)
+    {
+        $aHistoryClasses = array('mb-0');
+        $oAttribute = QuestionAttribute::model()->find(
+            "qid=:qid AND attribute='cssclass'",
+            array(":qid" => $iQid)
+        );
+        if (!$oAttribute) {
+            $oAttribute = new QuestionAttribute();
+            $oAttribute->qid = $iQid;
+            $oAttribute->attribute = "cssclass";
+            $oAttribute->value = "";
+        }
+        /* Parsed classes only to find missing ones : keep the original value (can contain expression) */
+        $aClasses = preg_split('/\s+/', trim((string) $oAttribute->value), -1, PREG_SPLIT_NO_EMPTY);
+        $aNewClasses = array_diff($aHistoryClasses, $aClasses);
+        if (empty($aNewClasses)) {
+            return;
+        }
+        $oAttribute->value = trim(rtrim((string) $oAttribute->value) . " " . implode(" ", $aNewClasses));
+        if (!$oAttribute->save()) {
+            $this->addResult(sprintf($this->gT("Unable to set %s cssclass"), $iQid), 'warning', $oAttribute);
         }
     }
 
@@ -1667,14 +1734,14 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     {
         $oQuestion = Question::model()->find(
             "sid=:sid AND qid=:qid and parent_qid = 0",
-            array(":sid"=>$this->iSurveyId, ":qid"=>$iQid)
+            array(":sid" => $this->iSurveyId, ":qid" => $iQid)
         );
-        if(!$oQuestion) {
+        if (!$oQuestion) {
             return;
         }
-        $iAttribute = QuestionAttribute::model()->deleteAll("qid=:qid AND attribute='hidden'",array(":qid" => $iQid));
-        if($iAttribute) {
-           return true;
+        $iAttribute = QuestionAttribute::model()->deleteAll("qid=:qid AND attribute='hidden'", array(":qid" => $iQid));
+        if ($iAttribute) {
+            return true;
         }
         return false;
     }
@@ -1686,7 +1753,7 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      * @param string $sCode code of primary question
      * @returun boolean|null
      */
-    private function setQuestionCondition($iQid, $sType, $sCode="")
+    private function setQuestionCondition($iQid, $sType, $sCode = "")
     {
         if (empty($this->aDelphiCodes[$sType]['condition'])) {
             return;
@@ -1694,18 +1761,18 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         $sCondition = $this->aDelphiCodes[$sType]['condition'];
         $oQuestion = Question::model()->find(
             "sid=:sid AND title=:title and parent_qid = 0",
-            array(":sid"=> $this->iSurveyId, ":title"=> "{$sCode}{$sType}")
+            array(":sid" => $this->iSurveyId, ":title" => "{$sCode}{$sType}")
         );
         if ($oQuestion) {
             $sCondition = str_replace("{QCODE}", $sCode, $sCondition);
             $updatedCount = Question::model()->updateAll(
-                array('relevance'=>$sCondition),
+                array('relevance' => $sCondition),
                 "sid=:sid AND qid=:qid",
                 array(":sid" => $this->iSurveyId, ":qid" => $iQid)
             );
             return $updatedCount;
         } else {
-            $this->addResult("Unable to find {$sCode}{$sType} to set condition",'error');
+            $this->addResult("Unable to find {$sCode}{$sType} to set condition", 'error');
         }
     }
     /**
@@ -1715,17 +1782,17 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      * @param string $sType : new question type
      * @return array
      */
-    private function getCheckQuestionSettings($iQid,$sCode,$sType)
+    private function getCheckQuestionSettings($iQid, $sCode, $sType)
     {
         $aQuestionsSettings = array();
         $oQuestionResult = Question::model()->find(
             "sid=:sid AND title=:title and parent_qid = 0",
             array(":sid" => $this->iSurveyId, ":title" => "{$sCode}{$sType}")
         );
-        if($oQuestionResult) {
+        if ($oQuestionResult) {
             $aQuestionsSettings["q[{$iQid}][{$sType}][view]"]['type'] = 'info';
             $aQuestionsSettings["q[{$iQid}][{$sType}][view]"]['content'] = $this->aLang[$sType]['view'];
-        } elseif(!$this->bSurveyActivated && isset($this->aDelphiCodes[$sType]['create'])) {
+        } elseif (!$this->bSurveyActivated && isset($this->aDelphiCodes[$sType]['create'])) {
             $aQuestionsSettings["q[{$iQid}][{$sType}][create]"]['type'] = 'checkbox';
             $aQuestionsSettings["q[{$iQid}][{$sType}][create]"]['label'] = $this->aLang[$sType]['create'];
             $aQuestionsSettings["q[{$iQid}][{$sType}][create]"]['current'] = $this->aDelphiCodes[$sType]['create'];
@@ -1741,9 +1808,8 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     {
         $oldSchema = $this->oldSchema;
         $aQuestionsSettings = array();
-        $sFieldName = $oQuestion->sid."X".$oQuestion->gid."X".$oQuestion->qid;
         $aQuestionsInfo[$oQuestion->qid] = array();
-        if ($aQuestionsInfo[$oQuestion->qid]['oldField'] = $this->getOldField($oldSchema,$oQuestion->qid)) {
+        if ($aQuestionsInfo[$oQuestion->qid]['oldField'] = $this->getOldField($oldSchema, $oQuestion->qid)) {
             // Test if question is hidden (already validated)
             $oAttributeHidden = QuestionAttribute::model()->find(
                 "qid=:qid AND attribute='hidden'",
@@ -1753,11 +1819,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 "qid = :qid AND language = :language",
                 array(":qid" => $oQuestion->qid, ":language" => $this->language)
             );
-            $sQuestionTextTitle = str_replace("'",'’',FlattenText($oQuestionLanguage->question));
-            $sQuestionText = ellipsize($sQuestionTextTitle,80);
-            if($oQuestion->title !== preg_replace("/[^_a-zA-Z0-9]/", "", $oQuestion->title)) {
+            $sQuestionTextTitle = str_replace("'", '’', FlattenText($oQuestionLanguage ? $oQuestionLanguage->question : ""));
+            if ($oQuestion->title !== preg_replace("/[^_a-zA-Z0-9]/", "", $oQuestion->title)) {
                 $aQuestionsSettings["q_{$oQuestion->qid}"]['type'] = 'info';
-                $aQuestionsSettings["q_{$oQuestion->qid}"]['content'] = CHtml::tag('div',array('class'=>'questiontitle','title'=>$sQuestionTextTitle),sprintf($this->gT("% since LimeSurvey 2.05 title allow only alphanumeric (no space, no dot ..)"),"<strong>".sprintf($this->gT("Invalid title : %s"),$oQuestion->title)."</strong>"));
+                $aQuestionsSettings["q_{$oQuestion->qid}"]['content'] = CHtml::tag('div', array('class' => 'questiontitle','title' => $sQuestionTextTitle), sprintf($this->gT("%s since LimeSurvey 2.05 title allow only alphanumeric (no space, no dot ..)"), "<strong>" . sprintf($this->gT("Invalid title : %s"), $oQuestion->title) . "</strong>"));
             } else {
                 // Get the % and evaluate note
                 $aOldAnswers = $this->getOldAnswersInfo(
@@ -1772,13 +1837,13 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
 
                 foreach ($aOldAnswers as $aOldAnswer) {
                     $iTotal += $aOldAnswer['count'];
-                    if($aOldAnswer['assessment_value']) {
+                    if ($aOldAnswer['assessment_value']) {
                         $iTotalValue += $aOldAnswer['count'];
                     }
-                    if(intval($aOldAnswer['assessment_value'])<0) {
+                    if (intval($aOldAnswer['assessment_value']) < 0) {
                         $iTotalNeg += $aOldAnswer['count'];
                     }
-                    if(intval($aOldAnswer['assessment_value'])>0) {
+                    if (intval($aOldAnswer['assessment_value']) > 0) {
                         $iTotalPos += $aOldAnswer['count'];
                     }
                 }
@@ -1799,73 +1864,77 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 */
                 $sHtmlTable .= "<table class='aciq-table clearfix table table-striped table-bordered'><thead><td></td><th>" . gt("Count") . "</th><th>%</th>";
                 $sHtmlTable .= "<th>% cumulative</th>";
-                if($iTotalValue) {
+                if ($iTotalValue) {
                     $sHtmlTable .= "<th>% with value</th>";
                     $sHtmlTable .= "<th>% cumulative with value</th>";
                 }
                 $sHtmlTable .= "</thead><tbody>";
                 $cumulBrut = 0;
                 $cumulValue = 0;
-                foreach ($aOldAnswers as $sCode=>$aOldAnswer) {
+                foreach ($aOldAnswers as $sCode => $aOldAnswer) {
                     $sHtmlTable .= "<tr>";
-                    $sHtmlTable .= "<th title='".str_replace("'",'’',FlattenText($aOldAnswer['answer']))."'>{$sCode} : <small>".ellipsize(FlattenText($aOldAnswer['answer']),60)."</small></th>";
+                    $sHtmlTable .= "<th title='" . str_replace("'", '’', FlattenText($aOldAnswer['answer'])) . "'>{$sCode} : <small>" . ellipsize(FlattenText($aOldAnswer['answer']), 60) . "</small></th>";
                     $sHtmlTable .= "<td>{$aOldAnswer['count']}</td>";
-                    if ($iTotal>0) {
-                        $sHtmlTable .="<td>" . number_format($aOldAnswer['count']/$iTotal*100) . "%"."</td>";
-                        $cumulBrut+=$aOldAnswer['count'];
-                        $sHtmlTable .="<td>" . number_format($cumulBrut/$iTotal*100) . "%"."</td>";
+                    if ($iTotal > 0) {
+                        $sHtmlTable .= "<td>" . number_format($aOldAnswer['count'] / $iTotal * 100) . "%" . "</td>";
+                        $cumulBrut += $aOldAnswer['count'];
+                        $sHtmlTable .= "<td>" . number_format($cumulBrut / $iTotal * 100) . "%" . "</td>";
                     } else {
-                        $sHtmlTable.="<td>/</td><td>/</td>";
+                        $sHtmlTable .= "<td>/</td><td>/</td>";
                     }
-                    if($iTotalValue>0) {
-                        if (intval($aOldAnswer['assessment_value'])!=0) {
-                            $sHtmlTable.="<td>".number_format($aOldAnswer['count']/$iTotalValue*100)."%"."</td>";
-                            $cumulValue+=$aOldAnswer['count'];
-                            $sHtmlTable.="<td>".number_format($cumulValue/$iTotalValue*100)."%"."</td>";
-                        }else{
-                            $sHtmlTable.="<td>/</td><td>/</td>";
+                    if ($iTotalValue > 0) {
+                        if (intval($aOldAnswer['assessment_value']) != 0) {
+                            $sHtmlTable .= "<td>" . number_format($aOldAnswer['count'] / $iTotalValue * 100) . "%" . "</td>";
+                            $cumulValue += $aOldAnswer['count'];
+                            $sHtmlTable .= "<td>" . number_format($cumulValue / $iTotalValue * 100) . "%" . "</td>";
+                        } else {
+                            $sHtmlTable .= "<td>/</td><td>/</td>";
                         }
                     }
-                    $sHtmlTable.="</tr>";
+                    $sHtmlTable .= "</tr>";
                 }
-                $sHtmlTable.="<tr><th>".gt("Total")."</th>";
-                $sHtmlTable.="<td>{$iTotal}</td>";
-                $sHtmlTable.="<td>{$iTotal}</td>";
-                $sHtmlTable.="<td>{$iTotal}</td>";
-                if($iTotalValue>0) {
-                    $sHtmlTable.="<td>{$iTotalValue}</td>";
-                    $sHtmlTable.="<td>{$iTotalValue}</td>";
+                $sHtmlTable .= "<tr><th>" . gt("Total") . "</th>";
+                $sHtmlTable .= "<td>{$iTotal}</td>";
+                $sTotalPercent = ($iTotal > 0) ? "100%" : "/";
+                $sHtmlTable .= "<td>{$sTotalPercent}</td>";
+                $sHtmlTable .= "<td>{$sTotalPercent}</td>";
+                if ($iTotalValue > 0) {
+                    $sHtmlTable .= "<td>100%</td>";
+                    $sHtmlTable .= "<td>100%</td>";
                 }
-                $sHtmlTable.="</tr>";
-                $sHtmlTable.="</tbody></table>";
+                $sHtmlTable .= "</tr>";
+                $sHtmlTable .= "</tbody></table>";
 
-                $aQuestionsSettings["q_{$oQuestion->qid}"]['type']='info';
-                $aQuestionsSettings["q_{$oQuestion->qid}"]['content']="<div class='questiontitle' title='{$sQuestionTextTitle}'><strong class='label label-info'>{$oQuestion->title}</strong> : {$sQuestionText}</div><div class='oldresult  clearfix'>"
-                    .$sHtmlTable
-                    ."</div>"
-                    .$hiddenPart;
+                $aQuestionsSettings["q_{$oQuestion->qid}"]['type'] = 'info';
+                $aQuestionsSettings["q_{$oQuestion->qid}"]['content'] = "<div class='oldresult  clearfix'>"
+                    . $sHtmlTable
+                    . "</div>"
+                    . $hiddenPart;
 
-                $aQuestionsSettings["validate[{$oQuestion->qid}]"]['type']='select';
-                $aQuestionsSettings["validate[{$oQuestion->qid}]"]['label']=$this->gT("Ask the question again in this new round");
-                $aQuestionsSettings["validate[{$oQuestion->qid}]"]['options']=array(
-                    'hide'=>"No, do not ask it",
-                    'show'=>"Yes, ask it",
+                $aQuestionsSettings["validate[{$oQuestion->qid}]"]['type'] = 'select';
+                $aQuestionsSettings["validate[{$oQuestion->qid}]"]['label'] = $this->gT("Ask the question again in this new round");
+                $aQuestionsSettings["validate[{$oQuestion->qid}]"]['options'] = array(
+                    'hide' => "No, do not ask it",
+                    'show' => "Yes, ask it",
                 );
-                $aQuestionsSettings["validate[{$oQuestion->qid}]"]['current']=($oAttributeHidden && $oAttributeHidden->value) ? 'hide' : 'show';
+                $aQuestionsSettings["validate[{$oQuestion->qid}]"]['current'] = ($oAttributeHidden && $oAttributeHidden->value) ? 'hide' : 'show';
 
-                foreach($this->aDelphiCodes as $sDelphiCode=>$aSettings) {
-                    $aQuestionsSettings=array_merge($aQuestionsSettings,$this->getComplementValidateQuestionSettings($oQuestion->qid,$oQuestion->title,$sDelphiCode));
+                foreach ($this->aDelphiCodes as $sDelphiCode => $aSettings) {
+                    if (isset($aSettings['delphi']) && !$aSettings['delphi']) {
+                        continue;
+                    }
+                    $aQuestionsSettings = array_merge($aQuestionsSettings, $this->getComplementValidateQuestionSettings($oQuestion->qid, $oQuestion->title, $sDelphiCode));
                 }
             }
         } else {
-            $oAttributeHidden = QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'",array(":qid"=>$oQuestion->qid));
+            $oAttributeHidden = QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'", array(":qid" => $oQuestion->qid));
             $oQuestionLanguage = QuestionL10n::model()->find(
                 "qid = :qid AND language = :language",
                 array(":qid" => $oQuestion->qid, ":language" => $this->language)
             );
-            $sQuestionText = ellipsize(flattenText($oQuestionLanguage->question),80);
-            $aQuestionsSettings["q_".$oQuestion->qid]['type']='info';
-            $aQuestionsSettings["q_".$oQuestion->qid]['content']=sprintf($this->gT("%s : no corresponding question."),CHtml::tag("strong",array('class'=>"questiontitle",'title'=>$sQuestionText),$oQuestion->title));
+            $sQuestionText = ellipsize(flattenText($oQuestionLanguage ? $oQuestionLanguage->question : ""), 80);
+            $aQuestionsSettings["q_" . $oQuestion->qid]['type'] = 'info';
+            $aQuestionsSettings["q_" . $oQuestion->qid]['content'] = sprintf($this->gT("%s : no corresponding question."), CHtml::tag("strong", array('class' => "questiontitle",'title' => $sQuestionText), $oQuestion->title));
         }
         return $aQuestionsSettings;
     }
@@ -1873,66 +1942,69 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
     * @param $iQid : base question qid
     * @param $sCode : base question title
     * @param $sType : new question type
-    * @param $sValue
-    * @return
+    * @return array
     */
-    private function getComplementValidateQuestionSettings($iQid, $sCode, $sType, $sValue = NULL)
+    private function getComplementValidateQuestionSettings($iQid, $sCode, $sType)
     {
         $aQuestionsSettings = array();
         $aDelphiCodes = $this->aDelphiCodes;
         $oQuestionResult = Question::model()->find(
             "sid=:sid AND title=:title and parent_qid = 0",
-            array(":sid" => $this->iSurveyId, ":title"=> "{$sCode}{$sType}")
+            array(":sid" => $this->iSurveyId, ":title" => "{$sCode}{$sType}")
         );
         if (isset($this->aDelphiCodes[$sType]['select'])) {
-            $sLabel = "<span class='label'>{$sCode}{$sType}</span>" . $this->aDelphiCodes[$sType]['select']['label'];
+            $sLabel = "<span class='badge bg-secondary'>{$sCode}{$sType}</span>" . $this->aDelphiCodes[$sType]['select']['label'];
             // Add list of comment
-            if($sType == "comh") {
+            if ($sType == "comh") {
                 // Find the old comm value
                 $oQuestionExist = Question::model()->find(
                     "sid=:sid AND title=:title and parent_qid = 0",
                     array(":sid" => $this->iSurveyId, ":title" => "{$sCode}comm")
                 );
-                if($oQuestionExist && $this->oldSchema) {
+                if ($oQuestionExist && $this->oldSchema) {
                     $sColumnName = $this->getOldField($this->oldSchema, $oQuestionExist->qid);
-                    if($sColumnName) {
+                    if ($sColumnName) {
                         $baseQuestionText = $this->getOldAnswerText($sColumnName->name);
-                        if($baseQuestionText) {
-                            $sLabel="<div class='aciqtitle'>$baseQuestionText</div><span class='label' data-aciqtitle='true'>".$this->gT("See previous comments")."</span> {$sLabel}";
-                        }else {
-                            $sLabel="<span class='label label-warning'>".$this->gT("No previous answers")."</span> {$sLabel}";
+                        if ($baseQuestionText) {
+                            $sLabel = "<div class='aciqtitle'>$baseQuestionText</div><span class='badge bg-secondary' data-aciqtitle='true'>" . $this->gT("See previous comments") . "</span> {$sLabel}";
+                        } else {
+                            $sLabel = "<span class='badge bg-warning'>" . $this->gT("No previous answers") . "</span> {$sLabel}";
                         }
                     } else {
-                        $sLabel="<span class='label label-warning'>".$this->gT("No previous answers")."</span> {$sLabel}";
+                        $sLabel = "<span class='badge bg-warning'>" . $this->gT("No previous answers") . "</span> {$sLabel}";
                     }
                 } else {
-                    $sLabel="<span class='label label-warning'>".$this->gT("No previous question")."</span> {$sLabel}";
+                    $sLabel = "<span class='badge bg-warning'>" . $this->gT("No previous question") . "</span> {$sLabel}";
                 }
             }
 
             $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['type'] = 'select';
             $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['label'] = $sLabel;
             $aOptions = $this->aDelphiCodes[$sType]['select']['options'];
-            if($oQuestionResult) {
+            if ($oQuestionResult) {
                 unset($aOptions['none']);
                 unset($aOptions['create']);
-                if(QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'",array(":qid"=>$oQuestionResult->qid))) {
+                if (QuestionAttribute::model()->find("qid=:qid AND attribute='hidden'", array(":qid" => $oQuestionResult->qid))) {
                     $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'hide';
                 } else {
-                    if($sType=="hist" && $this->bUpdateHistory) {
-                      $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'update';
+                    if ($sType == "hist" && $this->bUpdateHistory) {
+                        $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'update';
                     } else {
-                      $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'show';
+                        $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'show';
                     }
                 }
             } else {
                 unset($aOptions['hide']);
                 unset($aOptions['update']);
                 unset($aOptions['show']);
-                if ($sType=="hist" && $this->bUpdateHistory) {
-                  $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'create';
+                /* Activated survey : no question creation */
+                if ($this->bSurveyActivated) {
+                    unset($aOptions['create']);
+                }
+                if ($sType == "hist" && $this->bUpdateHistory && !$this->bSurveyActivated) {
+                    $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'create';
                 } else {
-                  $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'none';
+                    $aQuestionsSettings["q[{$iQid}][{$sType}][select]"]['current'] = 'none';
                 }
             }
             if (count($aOptions)) {
@@ -1941,8 +2013,8 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                 unset($aQuestionsSettings["q[{$iQid}][{$sType}][select]"]);
             }
         } else {
-            if($oQuestionResult) {
-                if(isset($this->aDelphiCodes[$sType]['update'])) {
+            if ($oQuestionResult) {
+                if (isset($this->aDelphiCodes[$sType]['update'])) {
                     $aQuestionsSettings["q[{$iQid}][{$sType}][update]"]['type'] = 'checkbox';
                     $aQuestionsSettings["q[{$iQid}][{$sType}][update]"]['label'] = $this->aLang[$sType]['update'];
                     $aQuestionsSettings["q[{$iQid}][{$sType}][update]"]['current'] = $this->aDelphiCodes[$sType]['update'];
@@ -1953,10 +2025,10 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
             } elseif (!$this->bSurveyActivated && isset($aDelphiCodes[$sType]['createupdate'])) {
                 // Default current
                 $bCurrent = $this->aDelphiCodes[$sType]['createupdate'];
-                if(isset($aDelphiCodes[$sType]['need'])) {
+                if (isset($aDelphiCodes[$sType]['need'])) {
                     $oQuestionExist = Question::model()->find(
                         "sid=:sid AND title=:title and parent_qid = 0",
-                        array(":sid"=>$this->iSurveyId, ":title" => "{$sCode}{$aDelphiCodes[$sType]['need']}")
+                        array(":sid" => $this->iSurveyId, ":title" => "{$sCode}{$aDelphiCodes[$sType]['need']}")
                     );
                     $bCurrent = $this->aDelphiCodes[$sType]['createupdate'] && (bool)$oQuestionExist;
                 }
@@ -1967,55 +2039,55 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
         }
         return $aQuestionsSettings;
     }
-    private function getCommentQuestionSettings($oQuestion) {
+    private function getCommentQuestionSettings($oQuestion)
+    {
         $oldSchema = $this->oldSchema;
         $aQuestionsSettings = array();
-        $sFieldName = $oQuestion->sid."X".$oQuestion->gid."X".$oQuestion->qid;
         $aQuestionsInfo[$oQuestion->qid] = array();
         $oAttributeHidden = QuestionAttribute::model()->find(
             "qid=:qid AND attribute='hidden'",
-            array(":qid"=>$oQuestion->qid)
+            array(":qid" => $oQuestion->qid)
         );
         $oQuestionLanguage = QuestionL10n::model()->find(
             "qid = :qid AND language = :language",
             array(":qid" => $oQuestion->qid, ":language" => $this->language)
         );
-        $sQuestionTextTitle = Chtml::encode(FlattenText($oQuestionLanguage->question));
-        $sQuestionText = ellipsize($sQuestionTextTitle,50);
-        if($oQuestion->title !== preg_replace("/[^_a-zA-Z0-9]/", "", $oQuestion->title)) {
+        $sQuestionTextTitle = Chtml::encode(FlattenText($oQuestionLanguage ? $oQuestionLanguage->question : ""));
+        if ($oQuestion->title !== preg_replace("/[^_a-zA-Z0-9]/", "", $oQuestion->title)) {
             $aQuestionsSettings["q_{$oQuestion->qid}"]['type'] = 'info';
-            $aQuestionsSettings["q_{$oQuestion->qid}"]['content'] = CHtml::tag('div',array('class'=>'questiontitle','title'=>$sQuestionTextTitle),"<strong>Invalid title : {$oQuestion->title}</strong> : LimeSurvey 2.05 title allow only alphanumeric (no space, no dot ..)");
+            $aQuestionsSettings["q_{$oQuestion->qid}"]['content'] = CHtml::tag('div', array('class' => 'questiontitle','title' => $sQuestionTextTitle), "<strong>Invalid title : {$oQuestion->title}</strong> : LimeSurvey 2.05 title allow only alphanumeric (no space, no dot ..)");
         } else {
             $aQuestionsSettings["validate[{$oQuestion->qid}]"]['type'] = 'select';
-            $aQuestionsSettings["validate[{$oQuestion->qid}]"]['label']="<div class='' title='{$sQuestionTextTitle}'>".$this->gT("Display this question")."</div>";
-            $aQuestionsSettings["validate[{$oQuestion->qid}]"]['options']=array(
-                'hide'=>"Don't ask this question",
-                'show'=>"Ask this question",
+            $aQuestionsSettings["validate[{$oQuestion->qid}]"]['label'] = "<div class='' title='{$sQuestionTextTitle}'>" . $this->gT("Display this question") . "</div>";
+            $aQuestionsSettings["validate[{$oQuestion->qid}]"]['options'] = array(
+                'hide' => "Don't ask this question",
+                'show' => "Ask this question",
             );
             $aQuestionsSettings["validate[{$oQuestion->qid}]"]['current'] = ($oAttributeHidden && $oAttributeHidden->value) ? 'hide' : 'show';
             // Adding history question
         }
-        if($aQuestionsInfo[$oQuestion->qid]['oldField']=$this->getOldField($oldSchema,$oQuestion->qid)) {
-            $sColumnName = $this->getOldField($this->oldSchema,$oQuestion->qid);
-            if($sColumnName) {
+        if ($aQuestionsInfo[$oQuestion->qid]['oldField'] = $this->getOldField($oldSchema, $oQuestion->qid)) {
+            $sColumnName = $this->getOldField($this->oldSchema, $oQuestion->qid);
+            if ($sColumnName) {
                 $oldAnswerText = $this->getOldAnswerText($sColumnName->name);
             } else {
                 $oldAnswerText = null;
             }
-            // Do label
+            // Do label : caption only (rendered in a label element), preview in a separate info setting
+            $sPreview = null;
             if ($oldAnswerText) {
-                $sLabel="<span class='label label-info'>{$oQuestion->title}h</span>"
-                        . $this->gT("Show comments from the previous round (automatic)")
-                        . " <a class='label label-default' role='button' data-toggle='collapse' href='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='collapseExample'><i class='fa fa-eye'> </i> ".$this->gT("See")."</a> "
-                        . "<div class='collapse' id='previous{$oQuestion->title}'><div class='well text-left small'>$oldAnswerText</div></div>";
+                $sLabel = "<strong class='badge bg-info'>{$oQuestion->title}h</strong>"
+                        . $this->gT("Show comments from the previous round (automatic)");
+                $sPreview = "<button type='button' class='badge bg-secondary border-0' data-bs-toggle='collapse' data-bs-target='#previous{$oQuestion->title}' aria-expanded='false' aria-controls='previous{$oQuestion->title}'><i class='fa fa-eye' aria-hidden='true'></i> " . $this->gT("See previous comments") . "</button>"
+                        . "<div class='collapse' id='previous{$oQuestion->title}'><div class='card card-body text-start small'>$oldAnswerText</div></div>";
             } else {
-                $sLabel="<span class='label label-warning'>{$oQuestion->title}h</span>".$this->gT("No comments from the previous round (automatic)");
+                $sLabel = "<span class='badge bg-warning'>{$oQuestion->title}h</span>" . $this->gT("No comments from the previous round (automatic)");
             }
             // Adding history question only if we have old field
             // Find if history exist
             $oHistoryQuestion = Question::model()->find(
                 "sid=:sid AND title=:title and parent_qid = 0",
-                array(":sid"=>$this->iSurveyId,":title"=>"{$oQuestion->title}h")
+                array(":sid" => $this->iSurveyId,":title" => "{$oQuestion->title}h")
             );
             $aSettings = array(
                 'type' => "select",
@@ -2028,31 +2100,43 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
                     'show' => $this->gT("Yes, display it (but don’t update)"),
                 ),
             );
-            if($oHistoryQuestion) {
+            if ($oHistoryQuestion) {
                 $oAttributeHidden = QuestionAttribute::model()->find(
                     "qid=:qid AND attribute='hidden'",
                     array(":qid" => $oHistoryQuestion->qid)
                 );
                 unset($aSettings['options']['none']);
                 unset($aSettings['options']['create']);
-                if($oAttributeHidden && $oAttributeHidden->value && $oldAnswerText) {
-                  $aSettings['current'] = 'hide';
-                } elseif($this->bUpdateHistory) {
-                  $aSettings['current'] = 'update';
+                /* Hidden history question stay hidden by default */
+                if ($oAttributeHidden && $oAttributeHidden->value) {
+                    $aSettings['current'] = 'hide';
+                } elseif ($this->bUpdateHistory) {
+                    $aSettings['current'] = 'update';
                 } else {
-                  $aSettings['current'] = 'show';
+                    $aSettings['current'] = 'show';
                 }
             } else {
                 unset($aSettings['options']['hide']);
                 unset($aSettings['options']['update']);
-                unset($aSettings['options']['show']); 
-                if($this->bUpdateHistory && $oldAnswerText) {
-                  $aSettings['current'] = 'create';
+                unset($aSettings['options']['show']);
+                /* Activated survey : no question creation */
+                if ($this->bSurveyActivated) {
+                    unset($aSettings['options']['create']);
+                }
+                if ($this->bUpdateHistory && $oldAnswerText && !$this->bSurveyActivated) {
+                    $aSettings['current'] = 'create';
                 } else {
-                  $aSettings['current'] = 'none';
+                    $aSettings['current'] = 'none';
                 }
             }
-            $aQuestionsSettings["commhist[{$oQuestion->qid}]"]=$aSettings;
+            $aQuestionsSettings["commhist[{$oQuestion->qid}]"] = $aSettings;
+            if ($sPreview) {
+                /* Info setting : not inside a label, not submitted */
+                $aQuestionsSettings["commhistpreview_{$oQuestion->qid}"] = array(
+                    'type' => 'info',
+                    'content' => $sPreview,
+                );
+            }
         }
 
         return $aQuestionsSettings;
@@ -2064,17 +2148,18 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      * @param array $htmlOptions
      * @return string (html)
      */
-    private function htmlListFromQueryAll($aStrings, $htmlOptions=array())
+    private function htmlListFromQueryAll($aStrings, $htmlOptions = array())
     {
-        $sHtmlList=array();
-        if(!empty($aStrings)) {
-            foreach($aStrings as $aString) {
-#                if(is_string($aString))
-#                    $sHtmlList[]=CHtml::tag("li",array(),$aString);
-#                else
-                    $sHtmlList[] = CHtml::tag("li",array(),current($aString));
+        $sHtmlList = array();
+        if (!empty($aStrings)) {
+            foreach ($aStrings as $aString) {
+                /* Text entered by respondents : must be encoded (XSS) */
+                $sText = CHtml::encode(current($aString));
+                /* Must not be evaluated by Expression Manager : use HTML entities for curly braces */
+                $sText = str_replace(array('{', '}'), array('&#123;', '&#125;'), $sText);
+                $sHtmlList[] = CHtml::tag("li", array(), $sText);
             }
-            return Chtml::tag("ul",array('class'=>'aciq-answerstext'),implode("\n", $sHtmlList));
+            return Chtml::tag("ul", array('class' => 'aciq-answerstext'), implode("\n", $sHtmlList));
         }
     }
 
@@ -2082,18 +2167,25 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      * Adding a result
      * @param string $sTring
      * @param string $sType (error|warning|success)
-     * @param mixed $oTrace
-     * @retrun void
+     * @param mixed $oTrace : model with validation errors (shown with message) or data to log
+     * @return void
      */
-    private function addResult($sString,$sType='info',$oTrace=NULL)
+    private function addResult($sString, $sType = 'info', $oTrace = null)
     {
-        if (in_array($sType,array('success','info','warning','error')) && is_string($sString) && $sString) {
+        if ($oTrace instanceof CModel) {
+            /* Validation errors shown with the message (encoded by errorSummary) */
+            if (is_string($sString) && $sString && $oTrace->hasErrors()) {
+                $sString .= CHtml::errorSummary($oTrace, '', '', array('class' => 'small'));
+            }
+            $oTrace = $oTrace->getErrors();
+        }
+        if (in_array($sType, array('success','info','warning','error')) && is_string($sString) && $sString) {
             $this->aResult[$sType][] = $sString;
         } elseif (is_numeric($sType)) {
             $this->aResult['question'][] = $sType;
         }
-        if($oTrace) {
-            $this->log(\CVarDumper::dumpAsString($oTrace),'info');
+        if ($oTrace) {
+            $this->log(\CVarDumper::dumpAsString($oTrace), 'info');
         }
     }
 
@@ -2102,19 +2194,20 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      * @Throw CHttpException
      * @return void
      */
-    private function checkAccess() {
-        if(is_null($this->iSurveyId)) {
-            throw new CHttpException(500,"Invalid Survey Id." );
+    private function checkAccess()
+    {
+        if (is_null($this->iSurveyId)) {
+            throw new CHttpException(500, "Invalid Survey Id.");
         }
         $oSurvey = Survey::model()->findByPk($this->iSurveyId);
-        if(!$oSurvey) {
-            throw new CHttpException(404,"Invalid Survey Id." );
+        if (!$oSurvey) {
+            throw new CHttpException(404, "Invalid Survey Id.");
         }
-        if($oSurvey->active == "Y") {
+        if ($oSurvey->active == "Y") {
             $this->bSurveyActivated = true;
         }
-        if( !Permission::model()->hasSurveyPermission($this->iSurveyId, 'surveycontent', 'update')) {
-            throw new CHttpException(401,"Invalid Survey Id." );
+        if (!Permission::model()->hasSurveyPermission($this->iSurveyId, 'surveycontent', 'update')) {
+            throw new CHttpException(401, "Invalid Survey Id.");
         }
     }
 
@@ -2124,6 +2217,47 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
      */
     private function checkCompatibilityAdmin()
     {
-        return version_compare(App()->getConfig('versionnumber'), "4.0.0",">=");
+        return version_compare(App()->getConfig('versionnumber'), "7.0.0", ">=");
+    }
+
+    /** @inheritdoc : show information before LimeSurvey 7 */
+    public function getPluginSettings($getValues = true)
+    {
+        if (!$this->checkCompatibilityAdmin()) {
+            /* Only for display : nothing to save ($getValues is false when saving) */
+            return $getValues ? $this->getUnusableSettings() : array();
+        }
+        return parent::getPluginSettings($getValues);
+    }
+
+    /**
+     * Render the page for admin actions : plugin not usable with this LimeSurvey version
+     * @return string
+     */
+    private function renderUnusable()
+    {
+        $aData = array(
+            'title' => $this->gT("Unable to manage"),
+            'compatibilitydetail' => $this->gT("This version of the plugin is only usable with LimeSurvey 7 or later. It can be installed now to be ready for the LimeSurvey update, but it is disabled until then."),
+        );
+        return $this->renderViews($aData, array("compatibility"));
+    }
+
+    /**
+     * Settings with only the information : plugin not usable with this LimeSurvey version
+     * @return array
+     */
+    private function getUnusableSettings()
+    {
+        return array(
+            'unusable' => array(
+                'type' => 'info',
+                'content' => CHtml::tag(
+                    'div',
+                    array('class' => 'alert alert-warning'),
+                    $this->gT("This version of the plugin is only usable with LimeSurvey 7 or later. It can be installed now to be ready for the LimeSurvey update, but it is disabled until then.")
+                ),
+            ),
+        );
     }
 }

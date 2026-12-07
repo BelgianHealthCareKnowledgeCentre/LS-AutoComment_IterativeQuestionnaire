@@ -4,18 +4,20 @@
         <name>autoCommentIterativeQuestionnaire</name>
         <type>plugin</type>
         <creationDate>2018-04-18</creationDate>
-        <lastUpdate>2025-02-28</lastUpdate>
+        <lastUpdate>2026-12-07</lastUpdate>
          <author>Denis Chenu for Belgian Health Care Knowledge Centre (KCE)</author>
         <authorUrl>https://www.kce.fgov.be/</authorUrl>
         <supportUrl>https://sondages.pro/</supportUrl>
-        <version>4.2.3</version>
+        <version>5.0.0</version>
         <license>GNU Affero General Public License v3.0</license>
         <description><![CDATA[Creates automatic comment questions, and for iterative quesitonnaires, create a new questionnaire from a previous round questionnaire.]]></description>
     </metadata>
 
     <compatibility>
-        <version>3</version>
+        <!-- 5 and 6 : only to allow update of the plugin before LimeSurvey update, not usable -->
         <version>5</version>
+        <version>6</version>
+        <version>7</version>
     </compatibility>
     <updaters disabled="disabled">
     </updaters>

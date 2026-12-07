@@ -6,23 +6,39 @@
  * http://www.apache.org/licenses/LICENSE-2.0
  *
  */
-.aciq-history.question-container{border:none 0 transparent;box-shadow: initial;padding:0;margin-bottom:0.1em}
-.aciq-history.question-container .question-title-container{padding:0}
-.aciq-history .panel{margin-bottom:0}
-.aciq-history .panel-heading a {
-    position:relative;
-    display:block;
+/* No margin after history question (skelvanilla always add mb-4 on question container) */
+.question-container.aciq-history {
+    margin-bottom: 0 !important;
 }
-.aciq-history .panel-heading a .aciq-default{padding-right:2em;}
-.aciq-history .panel-heading a .aciq-default::after{
+/* History is in help : use body color (set on content, inherited text-info/text-info-emphasis of container don't apply) */
+.question-help-container .aciq-content {
+    color: var(--bs-body-color);
+}
+/* Hide the help icon of the theme (vanilla : .ls-questionhelp, skelvanilla : .ls-question-user-help) : the help is the history */
+.question-container.aciq-history .ls-questionhelp,
+.question-container.aciq-history .ls-question-user-help {
+    margin-left: 0;
+    margin-right: 0;
+}
+.question-container.aciq-history .ls-questionhelp::before,
+.question-container.aciq-history .ls-question-user-help::before {
+    display: none;
+}
+/* Chevron in the toggle button : up when history is shown, down when hidden (bootstrap add collapsed class) */
+.aciq-history-toggle::after {
     content: "\f077";
-    display: inline-block;
-    position:absolute;
-    right:0.5em;
-    top:0.5em;
-    font: normal normal normal 14px/1 FontAwesome;
-    font-size: inherit;
+    font-family: FontAwesome, sans-serif;
+    font-weight: normal;
 }
-.aciq-history .panel-heading a.collapsed .aciq-default::after{
+.aciq-history-toggle.collapsed::after {
     content: "\f078";
+}
+/* Decorative icon : empty alternative text, not read by screen readers (button has its own accessible name) */
+@supports (content: "x" / "") {
+    .aciq-history-toggle::after {
+        content: "\f077" / "";
+    }
+    .aciq-history-toggle.collapsed::after {
+        content: "\f078" / "";
+    }
 }

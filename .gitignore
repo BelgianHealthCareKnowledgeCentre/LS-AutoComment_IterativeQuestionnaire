@@ -1,0 +1,8 @@
+## Ignore any hidden folder/files (except explicitly defined)
+.*
+!.gitignore
+!.gitattributes
+!.gitlab-ci.yml
+
+## Translation files for import on translate.sondages.pro : only mo files are in repository
+locale/*/*.po

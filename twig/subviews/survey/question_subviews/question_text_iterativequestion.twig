@@ -1,19 +1,34 @@
-{# Set the text updated for Iterative Question
-  Available param
-    - historyId : identifier for the history
-    - questionText : the original question text
-    - historyText :  the text of history (saved in question help)
-    - questionClass : the CSS class attribute to allow specific update
+{#
+  autoCommentIterativeQuestionnaire plugin : question text of an history question (iterative questionnaire)
+  The button (disclosure pattern) show/hide the history, the history is in the question help
+  (see question_help_iterativequestion.twig).
+  This file can be overridden in a survey theme : views/subviews/survey/question_subviews/question_text_iterativequestion.twig
+
+  Available param : aIterativeQuestion (array)
+    - surveyId : survey id
+    - qid : question id
+    - gid : group id
+    - code : question code (title)
+    - type : question type (always X : text display)
+    - language : current language
+    - historyId : id of the history block (in question help)
+    - headerId : id of the toggle button (this element)
+    - expanded : (boolean) history is shown by default
+    - toggleLabel : accessible name of the toggle button (translated)
+    - questionText : the original question text (HTML)
+    - historyText : the history (HTML, saved in question help)
+    - questionClass : the original question CSS class(es)
+  The question container get the CSS class aciq-history.
+
+  @since 4.4.0 Disclosure button (accessibility), all params in aIterativeQuestion array
+  @since 4.2.0
 #}
-<div class="panel panel-default">
-  <div class="panel-heading">
-    <a href="#{{ historyId }}" data-toggle="collapse" aria-expanded="true" aria-controls="{{ historyId }}">
-      {{ questionText }}
-    </a>
+{# overflow-auto : wide question content (table, image) scroll inside the text (flex item can shrink), the button stay visible #}
+<div class="d-flex align-items-start gap-2">
+  <div class="flex-grow-1 overflow-auto">
+    {{ aIterativeQuestion.questionText }}
   </div>
-  <div class="panel-collapse collapse in" id="{{ historyId }}" aria-labelledby="{{ historyId }}">
-    <div class="panel-body">
-      {{ historyText }}
-    </div>
-  </div>
+  <button type="button" class="aciq-history-toggle btn btn-sm btn-outline-secondary flex-shrink-0{% if not aIterativeQuestion.expanded %} collapsed{% endif %}" id="{{ aIterativeQuestion.headerId }}" data-bs-toggle="collapse" data-bs-target="#{{ aIterativeQuestion.historyId }}" aria-expanded="{{ aIterativeQuestion.expanded ? 'true' : 'false' }}" aria-controls="{{ aIterativeQuestion.historyId }}">
+    <span class="visually-hidden">{{ aIterativeQuestion.toggleLabel }}</span>
+  </button>
 </div>

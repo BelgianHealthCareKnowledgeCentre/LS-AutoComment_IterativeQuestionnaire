@@ -1,0 +1,28 @@
+{#
+  autoCommentIterativeQuestionnaire plugin : question help of an history question (iterative questionnaire)
+  The history block, shown/hidden by the question text (see question_text_iterativequestion.twig).
+  This file can be overridden in a survey theme : views/subviews/survey/question_subviews/question_help_iterativequestion.twig
+
+  Available param : aIterativeQuestion (array)
+    - surveyId : survey id
+    - qid : question id
+    - gid : group id
+    - code : question code (title)
+    - type : question type (always X : text display)
+    - language : current language
+    - historyId : id of the history block (this element)
+    - headerId : id of the toggle element (in question text)
+    - expanded : (boolean) history is shown by default
+    - questionText : the original question text (HTML)
+    - historyText : the history (HTML, saved in question help)
+    - questionClass : the original question CSS class(es)
+  The question container get the CSS class aciq-history.
+
+  @since 4.4.0
+#}
+<div class="collapse{% if aIterativeQuestion.expanded %} show{% endif %}" id="{{ aIterativeQuestion.historyId }}" aria-labelledby="{{ aIterativeQuestion.headerId }}">
+  {# bg-body : same background than the page (bootstrap 5.1 and 5.3, dark mode compatible) #}
+  <div class="card card-body bg-body">
+    {{ aIterativeQuestion.historyText }}
+  </div>
+</div>
