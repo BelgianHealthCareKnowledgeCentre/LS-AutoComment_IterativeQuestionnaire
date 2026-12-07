@@ -8,7 +8,7 @@
  * @copyright 2014-2026 Denis Chenu <http://sondages.pro>
  * @copyright 2014-2026 Belgian Health Care Knowledge Centre (KCE) <http://kce.fgov.be>
  * @license AGPL v3
- * @version 4.4.0
+ * @version 5.0.0
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

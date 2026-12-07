@@ -4,7 +4,7 @@ Module for Lime Survey - Creates automatic comment questions, and for iterative 
 
 ## Compatibility
 
-This version of the plugin works only with LimeSurvey 7 or later.
+Since version 5.0.0, the plugin works only with LimeSurvey 7 or later. For LimeSurvey 3 to 6, use version 4.2 from the [LimeSurvey-6 branch](https://gitlab.com/SondagesPro/managament/autoCommentIterativeQuestionnaire/-/tree/LimeSurvey-6).
 
 It can be installed on LimeSurvey 5 and 6, but it is disabled there: the survey settings and the plugin settings only show a message saying that the plugin is not usable with this LimeSurvey version. This allows you to update the plugin before updating LimeSurvey to version 7. The plugin works again as soon as LimeSurvey is updated.
 
